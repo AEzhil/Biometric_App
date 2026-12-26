@@ -23,9 +23,9 @@ class AppServiceProvider extends ServiceProvider
    */
   public function boot()
 {
-   if (app()->environment('production') || true) {
-        URL::forceScheme('https');
-    }
+   if (app()->environment('production')) {
+    URL::forceScheme('https');
+}
     View::composer('*', function ($view) {
         $themeColors = ThemeColorPage::first();
         $view->with('themeColors', $themeColors);
