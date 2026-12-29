@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\crm;
 
 use App\Http\Controllers\Controller;
+use App\Models\CommonData;
 use App\Models\Department;
 use App\Models\Device;
 use App\Models\Group;
@@ -75,8 +76,8 @@ class CRMController extends Controller
 
         $statusList = $this->status($menuID, [1]);
        
-
-        return view('content.crm.role-list', compact('roleList','options','menus','statusList','totalRoles','activeRoles','inActiveRoles'));
+ $types = CommonData::whereIn('id',[1,2])->get();   
+        return view('content.crm.role-list', compact('roleList','options','menus','types','statusList','totalRoles','activeRoles','inActiveRoles'));
 
     }
 
@@ -97,7 +98,7 @@ class CRMController extends Controller
                 'role' => $request->role,
                 'menu' => $request->menu,
                 'sub_menu' => $request->sub_menu,
-                'type' => $request->type,
+                'type' => 2,
                 'status' => 1,
                 'created_by' => $user->id,
             ]);
@@ -143,7 +144,7 @@ class CRMController extends Controller
         $role->role = $request->role ?? $role->role;
         $role->menu = $request->menu ?? $role->menu;
         $role->sub_menu = $request->sub_menu ?? $role->sub_menu;
-        $role->type = $request->type ?? $role->type;
+        $role->type = 2;
          $role->option = $request->option ?? $role->option;
         $role->updated_by = $user->id;
         $role->save();

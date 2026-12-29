@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 
-<html class="light-style layout-menu-fixed" data-theme="theme-default" data-assets-path="{{ asset('/assets') . '/' }}" data-base-url="{{url('/')}}" data-framework="laravel" data-template="vertical-menu-laravel-template-free">
+<!--<html class="light-style layout-menu-fixed" data-theme="theme-default" data-assets-path="{{ asset('/assets') . '/' }}" data-base-url="{{url('/')}}" data-framework="laravel" data-template="vertical-menu-laravel-template-free"> -->
+<html class="light-style layout-menu-fixed @yield('ui')" data-theme="theme-default" data-assets-path="{{ asset('/assets') . '/' }}" data-base-url="{{url('/')}}" data-framework="laravel" data-template="vertical-menu-laravel-template-free">
 
 <head>
   <meta charset="utf-8" />
@@ -31,7 +32,7 @@
     <link rel="stylesheet" href="{{ asset('assets/demo_dark.css') }}">
 
 @endif
-
+<link rel="stylesheet" href="{{ asset('assets/custom-ui.css') }}?v={{ filemtime(public_path('assets/custom-ui.css')) }}">
   <!-- Include Scripts for customizer, helper, analytics, config -->
   @include('layouts/sections/scriptsIncludes') 
   <script src="{{ asset('assets/js/theme.js') }}"></script>

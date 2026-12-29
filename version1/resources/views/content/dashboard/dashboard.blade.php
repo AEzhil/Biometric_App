@@ -1,405 +1,63 @@
 @extends('layouts/contentNavbarLayout')
 @section('title', 'Dashboard')
+@section('ui', 'new-ui')
 @section('content')
 @include('content.alert.alert')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-<style> 
-   /* Light Theme General Styling */
-body {
-    font-family: Arial, sans-serif;
-    background-color: #f4f4f4;
-    color: black;
-    margin: 0;
-    padding: 20px;
-}
 
-/* Dashboard Container */
-.dashboard-container {
-    max-width: 1200px;
-    margin: auto;
-}
+<style>
+.hr-dash .filter-bar { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; padding:16px; margin-bottom:20px; flex-direction:row; }
+.hr-dash .ranges { display:flex; flex-wrap:wrap; gap:6px; }
+.hr-dash .date-btn { border:1px solid #d9dbe9; border-radius:20px; padding:6px 14px; font-size:13px; }
+.hr-dash .date-btn.active { background:var(--primary-color); border-color:var(--primary-color); color:#fff; }
+.hr-dash .date-picker { width:250px; }
 
-/* Widget Row */
-.widget-row {
-    display: flex;
-    gap: 15px;
-    justify-content: space-between;
-    margin-bottom: 20px;
-}
+.hr-dash .stats { display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; }
+.hr-dash .stat { flex-direction:row; justify-content:space-between; align-items:center; padding:20px; transition:transform .2s; }
+.hr-dash .stat:hover { transform:translateY(-3px); }
+.hr-dash .label { font-size:14px; opacity:.75; }
+.hr-dash .amount { font-size:30px; font-weight:700; margin:4px 0 0; }
+.hr-dash .icon { width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:26px; color:var(--c); background:color-mix(in srgb, var(--c) 14%, transparent); }
 
-/* Four Main Cards */
-.widget-card {
-    flex: 1;
-    padding: 20px;
-    border-radius: 8px;
-    text-align: center;
-    font-weight: bold;
-    cursor: pointer;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    /* color: white; */
-    box-shadow: 3px 3px 10px #d1d1d1, -3px -3px 10px #ffffff;}
-    
-
-.widget-card i {
-    font-size: 24px;
-    padding-left: 50px;
-    color: #333;
-}
-/* Sales Amount - Blue */
-.sales { background-color: #3498db; }
-
-/* Service Amount - Green */
-.service { background-color: #2ecc71; }
-
-/* Online Amount - Orange */
-.online { background-color: #e67e22; }
-
-/* Cash Amount - Red */
-.cash { background-color: #e74c3c; }
-
-.warning { background-color: #ffcc00; }
-.success { background-color: #28a745; }
-.danger { background-color: #dc3545; }
-.info { background-color: #007bff; }
-
-/* Charts in a Row */
-.chart-row {
-    display: flex;
-    gap: 15px;
-    justify-content: space-between;
-}
-
-.chart-card {
-    flex: 1;
-    background: #ffffff;
-    padding: 20px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-    text-align: center;
-    box-shadow: 3px 3px 10px #d1d1d1, -3px -3px 10px #ffffff;
-}
-
-/* Three Small Cards */
-.info-card, .profit-card {
-    flex: 1;
-    padding: 20px;
-    border-radius: 8px;
-    text-align: center;
-    font-weight: bold;
-    cursor: pointer;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    /* color: white; */
-    box-shadow: 3px 3px 10px #d1d1d1, -3px -3px 10px #ffffff;
-}
-
-.company-card { background-color: #3498db; }
-
-/* Billing Card - Green */
-.billing-card { background-color: #2ecc71; }
-
-/* Purchase Card - Orange */
-.purchase-card { background-color: #e67e22; }
-
-/* Company Profit - Purple */
-.company-profit-card { background-color: #3498db; }
-
-/* Billing Profit - Red */
-.billing-profit-card { background-color: #e74c3c; }
-
-.sales-profit-card { background-color: #2ecc71; }
-
-.total-expense-card { background-color: #e74c3c; }
-
-.in-stock-card { background-color: #e67e22; }
-
-/* Amount Style */
-.amount {
-    font-size: 24px;
-    font-weight: bold;
-    color: white; /* White text for amounts */
-}
-
-h5 {
-    font-size: 18px;
-    font-weight: bold;
-    color: black;
-}
-.dashboard-container {
-    margin-top: 20px;
-}
-
-.ms-2 {
-    margin-bottom: 20px; /* Adds spacing below the date picker */
-}
-/* Modern design for the input box */
-.date-btn {
-    background-color: #333; /* Darker background color */
-    color: #fff; /* White text color */
-    border: 2px solid #444; /* Dark border */
-    border-radius: 25px;
-    margin: 5px;
-    padding: 8px 18px;
-    font-size: 14px; /* Smaller font size */
-    font-weight: bold; /* Bold text */
-    transition: all 0.3s ease;
-}
-
-.date-btn.active {
-    background-color: #fff; /* White background when active */
-    color: #007bff; /* Blue text color when active */
-    border: 2px solid #007bff; /* Blue border when active */
-}
-
-.date-btn:hover {
-    background-color: #444; /* Slightly lighter dark background when hovered */
-    color: #fff; /* Keep text white on hover */
-}
-
-.date-btn:focus {
-    outline: none;
-    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.3);
-}
-
-.date-picker {
-    width: 270px;
-    padding: 10px 15px;
-    border-radius: 10px;
-    border: 1px solid #ddd;
-    font-size: 16px;
-    background-color: #f0f0f0;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.date-picker:focus {
-    border-color: #007bff;
-    box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
-}
-.modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.6);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 10000;
-    transition: opacity 0.3s ease;
-}
-
-.modal-content {
-    width: 90%;
-    max-width: 1020px;
-    max-height: 500px;
-    background: #fff;
-    padding: 30px;
-    border-radius: 16px;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
-    animation: slideIn 0.3s ease-out;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
-
-@keyframes slideIn {
-    from {
-        transform: translateY(-30px);
-        opacity: 0;
-    }
-    to {
-        transform: translateY(0);
-        opacity: 1;
-    }
-}
-
-.modal-content h4 {
-    margin-bottom: 20px;
-    font-size: 24px;
-    color: #333;
-}
-
-.table-wrapper {
-    max-height: 400px; /* Adjust height as per 10 rows */
-    overflow-y: auto;
-    border: 1px solid #ddd;
-    border-radius: 6px;
-}
-
-#jobTable {
-    width: 100%;
-    border-collapse: collapse;
-    margin-bottom: 20px;
-}
-
-#jobTable th, #jobTable td {
-    padding: 12px 16px;
-    text-align: left;
-    border-bottom: 1px solid #e0e0e0;
-    font-size: 14px;
-}
-
-#jobTable th {
-    background-color: #f4f4f4;
-    font-weight: 600;
-    color: #333;
-    text-transform: uppercase;
-    font-size: 13px;
-}
-
-#jobTable tbody tr:hover {
-    background-color: #f9f9f9;
-}
-
-.modal-content button {
-    background-color: #dc3545;
-    color: white;
-    border: none;
-    padding: 10px 18px;
-    border-radius: 8px;
-    font-size: 14px;
-    cursor: pointer;
-    transition: background 0.3s ease;
-}
-
-#jobTable thead th {
-    position: sticky;
-    top: 0;
-    background-color: #f4f4f4;
-    z-index: 1;
-}
-
-.modal-content button:hover {
-    background-color: #c82333;
-}
-
-.widget-card:hover {
-    transform: scale(1.02);
-    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-}
-
-#scrollable-container {
-    overflow-x: auto;
-    overflow-y: auto; /* Allow vertical scroll */
-    position: relative;
-}
-.table-responsive {
-    overflow-x: auto;
-    overflow-y: auto;
-    max-height: 400px;
-    border: 1px solid #ddd;
-    border-radius: 6px;
-}
-
-/* Fixed table header while scrolling */
-#jobTable thead th {
-    position: sticky;
-    top: 0;
-    background-color: #f4f4f4;
-    z-index: 1;
-}
-
-/* Custom scrollbar styling */
-.table-responsive::-webkit-scrollbar {
-    width: 2px;
-    height: 4px;
-}
-
-.table-responsive::-webkit-scrollbar-thumb {
-    background-color: var(--primary-color); /* Replace with a color like #007bff if needed */
-    border-radius: 10px;
-}
-
-.table-responsive::-webkit-scrollbar-track {
-    background-color: #f1f1f1;
-}
-
-
+@media (max-width:1100px) { .hr-dash .stats { grid-template-columns:repeat(2, 1fr); } }
+@media (max-width:576px) { .hr-dash .stats { grid-template-columns:1fr; } }
 </style>
 
-<div class="dashboard-container">
+@php
+$cards = [
+  ['sales', 'all', 'today-job', 'Total Employees', 'account-group', '#4f46e5'],
+  ['service', 'open', 'open-job', 'Present', 'account-check', '#16a34a'],
+  ['online', 'completed', 'completed-job', 'Absent', 'account-off', '#dc2626'],
+  ['cash', 'delivered', 'delivered-job', 'Medical Leave', 'medical-bag', '#db2777'],
+  ['company-card', 'waiting', 'approval-waiting', 'Casual Leave', 'beach', '#0891b2'],
+  ['billing-card', 'approved', 'job-approved', 'Special Circumstances', 'star-circle', '#7c3aed'],
+  ['purchase-card', 'return', 'job-return', 'Missed Punch', 'fingerprint-off', '#ea580c'],
+  ['billing-profit-card', 'warning', 'warning', 'Over Time', 'clock-plus-outline', '#ca8a04'],
+];
+@endphp
 
-    <!-- Four Main Cards -->
-    <div class="ms-2">
-    <input type="text" id="filterDateRange" name="filter_date_range" value="" class="form-control date-picker" placeholder="Select Date Range">
-</div>
-
-<div class="ms-2">
-    <div class="btn-group" role="group" aria-label="Date Range Selection">
-        <button type="button" class="btn date-btn" data-range="today">Today</button>
-        <button type="button" class="btn date-btn" data-range="yesterday">Yesterday</button>
-        <button type="button" class="btn date-btn" data-range="this-week">This Week</button>
-        <button type="button" class="btn date-btn" data-range="last-week">Last Week</button>
-        <button type="button" class="btn date-btn" data-range="this-month">This Month</button>
-        <button type="button" class="btn date-btn" data-range="last-month">Last Month</button>
-        <button type="button" class="btn date-btn" data-range="this-year">This Year</button>
-        <button type="button" class="btn date-btn" data-range="last-year">Last Year</button>
+<div class="hr-dash">
+  <div class="card filter-bar">
+    <div class="ranges">
+      @foreach (['today','yesterday','this-week','last-week','this-month','last-month','this-year','last-year'] as $range)
+        <button type="button" class="btn date-btn" data-range="{{ $range }}">{{ ucwords(str_replace('-', ' ', $range)) }}</button>
+      @endforeach
     </div>
+    <input type="text" id="filterDateRange" name="filter_date_range" class="form-control date-picker" placeholder="Select Date Range">
+  </div>
+
+  <div class="stats">
+    @foreach ($cards as [$class, $type, $id, $label, $icon, $color])
+      <div class="card stat {{ $class }}" data-type="{{ $type }}">
+        <div>
+          <div class="label">{{ $label }}</div>
+          <div class="amount" id="{{ $id }}">...</div>
+        </div>
+        <div class="icon" style="--c: {{ $color }}"><i class="mdi mdi-{{ $icon }}"></i></div>
+      </div>
+    @endforeach
+  </div>
 </div>
-
-
-
-<div class="widget-row">
-    <div class="widget-card sales" data-type="all">
-    <div>
-        <h5>Total Employees</h5>
-        <h3 class="amount" id="today-job">Loading...</h3>
-        <small>Total Active Employees</small>
-    </div>
-</div>
-
-<div class="widget-card service" data-type="open">
-    <div>
-        <h5>Present</h5>
-        <h3 class="amount" id="open-job">Loading...</h3>
-        <small>Total Employees Present</small>
-    </div>
-</div>
-
-<div class="widget-card online" data-type="completed">
-    <div>
-        <h5>Absent</h5>
-        <h3 class="amount" id="completed-job">Loading...</h3>
-        <small>Total Employees Absent</small>
-    </div>
-</div>
-
-<div class="widget-card cash" data-type="delivered">
-    <div>
-        <h5>Medical Leave</h5>
-        <h3 class="amount" id="delivered-job">Loading...</h3>
-        <small>Total Medical Leave</small>
-    </div>
-</div>
-
-</div>
-
-<div class="widget-row">
-    <div class="info-card company-card" data-type="waiting">
-    <h5>Casual Leave</h5>
-    <h3 class="amount" id="approval-waiting">Loading...</h3>
-    <small>Total Casual Leave</small>
-</div>
-
-<div class="info-card billing-card" data-type="approved">
-    <h5>Special Circumstances</h5>
-    <h3 class="amount" id="job-approved">Loading...</h3>
-    <small>Total Special Circumstances</small>
-</div>
-
-<div class="info-card purchase-card" data-type="return">
-    <h5>Missed Punch</h5>
-    <h3 class="amount" id="job-return">Loading...</h3>
-    <small>Total Missed Punch</small>
-</div>
-
-<div class="profit-card billing-profit-card" data-type="warning">
-    <h5>Over Time</h5>
-    <h3 class="amount" id="warning">Loading...</h3>
-    <small>Total Over Time</small>
-</div>
-
-</div>
-</div>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>

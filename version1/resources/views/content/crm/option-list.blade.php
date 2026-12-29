@@ -1,239 +1,105 @@
+@php
+use Carbon\Carbon;
+@endphp
 @extends('layouts/contentNavbarLayout')
 @section('title', 'Option')
+@section('ui', 'new-ui')
 @section('content')
 
-<div class="row g-4 mb-6">
-  <div class="col-sm-6 col-xl-3 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div class="me-1">
-            <p class="text-heading mb-1">Session</p>
-            <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">21,459</h4>
-              <p class="text-success mb-1">(+29%)</p>
-            </div>
-            <small class="mb-0">Total Users</small>
-          </div>
-          <div class="avatar">
-            <div class="avatar-initial bg-label-primary rounded">
-              <div class="ri-group-line ri-26px"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+<style>
+.new-ui .u-toolbar .form-control { width:220px; }
+@media (max-width:576px) { .new-ui .u-toolbar > *, .new-ui .u-toolbar .form-control { width:100%; } }
+</style>
 
-  <div class="col-sm-6 col-xl-3 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div class="me-1">
-            <p class="text-heading mb-1">Paid Users</p>
-            <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">4,567</h4>
-              <p class="text-success mb-1">(+18%)</p>
-            </div>
-            <small class="mb-0">Last week analytics</small>
-          </div>
-          <div class="avatar">
-            <div class="avatar-initial bg-label-danger rounded">
-              <div class="ri-user-add-line ri-26px scaleX-n1"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-sm-6 col-xl-3 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div class="me-1">
-            <p class="text-heading mb-1">Active Users</p>
-            <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">19,860</h4>
-              <p class="text-danger mb-1">(-14%)</p>
-            </div>
-            <small class="mb-0">Last week analytics</small>
-          </div>
-          <div class="avatar">
-            <div class="avatar-initial bg-label-success rounded">
-              <div class="ri-user-follow-line ri-26px"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-sm-6 col-xl-3 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div class="me-1">
-            <p class="text-heading mb-1">Pending Users</p>
-            <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">237</h4>
-              <p class="text-success mb-1">(+42%)</p>
-            </div>
-            <small class="mb-0">Last week analytics</small>
-          </div>
-          <div class="avatar">
-            <div class="avatar-initial bg-label-warning rounded">
-              <div class="ri-user-search-line ri-26px"></div>
-            </div>
-          </div>
-        </div>
-      </div>
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card u-stat">
+      <div><p class="mb-1">Total Options</p><h3>{{ $optionList->total() }}</h3></div>
+      <div class="avatar"><div class="avatar-initial bg-label-primary rounded"><i class="mdi mdi-dots-horizontal mdi-24px"></i></div></div>
     </div>
   </div>
 </div>
 
-<!-- Divider -->
-<hr class="my-4">
-
-<div class="card" style="margin-top: -50px;">
-<div class="card-header border-bottom">
-  <h6 class="card-title mb-0">Filters</h6>
-  <div class="d-flex justify-content-between align-items-center row pt-4 pb-2 gap-4 gap-md-0 gx-5">
-    <div class="col-md-4 user_role">
-      <select id="UserRole" class="form-select text-capitalize">
-        <option value=""> Select Role </option>
-        <option value="Admin">Admin</option>
-        <option value="Author">Author</option>
-        <option value="Editor">Editor</option>
-        <option value="Maintainer">Maintainer</option>
-        <option value="Subscriber">Subscriber</option>
-      </select>
-    </div>
-    <div class="col-md-4 user_plan">
-      <select id="UserPlan" class="form-select text-capitalize">
-        <option value=""> Select Plan </option>
-        <option value="Basic">Basic</option>
-        <option value="Company">Company</option>
-        <option value="Enterprise">Enterprise</option>
-        <option value="Team">Team</option>
-      </select>
-    </div>
-    <div class="col-md-4 user_status">
-      <select id="FilterTransaction" class="form-select text-capitalize">
-        <option value=""> Select Status </option>
-        <option value="Pending" class="text-capitalize">Pending</option>
-        <option value="Active" class="text-capitalize">Active</option>
-        <option value="Inactive" class="text-capitalize">Inactive</option>
-      </select>
-    </div>
-  </div>
-</div>
-
-<!-- Add margin to create space between the filters and the export/search/add section -->
-<div class="card" style="margin-top: -10px;">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <!-- Export button -->
-    <div>
-      <button class="btn btn-secondary dropdown-toggle">
-        <i class="mdi mdi-download"></i> Export
-      </button>
-    </div>
-
-    <!-- Search bar and Add New User -->
-    <div class="d-flex align-items-center">
-      <div class="me-3">
-        <input type="search" class="form-control" placeholder="Search User">
-      </div>
-      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-        Create New Option
-      </button>
-    
-    </div>
+<div class="card">
+  <div class="card-header border-bottom u-toolbar">
+    <form method="GET" action="{{ route('option-list') }}" id="filterForm">
+      <input type="search" name="search" id="searchInput" value="{{ request('search') }}" class="form-control" placeholder="Search option">
+    </form>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
+      <i class="mdi mdi-plus me-1"></i> Create New Option
+    </button>
   </div>
 
-  <!-- Scrollable table -->
-  <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
+  <div class="card-datatable table-responsive" style="max-height:500px;">
     <table class="table table-hover">
-        <thead>
-            <tr>
-                <th style="width: 4px"></th>                
-                <th style="width: 18px; text-align: center;">S.NO</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Option</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach($optionList as $index => $option)
-            <!-- Main row -->
-            <tr class="clickable-row" data-id="{{ $option->id }}">
-                <td>
-                <div class="circle-btn">
-                    <i class="mdi mdi-eye view-details" data-id="{{ $option->id }}" style="cursor:pointer;"></i>
-                </div>
-
-                </td>
-                <td style="text-align: center;">
-                    {{ ($optionList->currentPage() - 1) * $optionList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
-                </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $option->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $option->created_at }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $option->updated_at }}</td>
-            </tr>
-            @endforeach
-        </tbody>
+      <thead>
+        <tr>
+          <th></th>
+          <th>S.No</th>
+          <th>Option</th>
+          <th>Created At</th>
+          <th>Updated At</th>
+        </tr>
+      </thead>
+      <tbody>
+        @forelse($optionList as $index => $option)
+          <tr>
+            <td>
+              <div class="circle-btn"><i class="mdi mdi-eye view-details" data-id="{{ $option->id }}" title="View"></i></div>
+            </td>
+            <td>{{ $optionList->firstItem() + $index }}</td>
+            <td>{{ $option->name }}</td>
+            <td>{{ $option->created_at ? Carbon::parse($option->created_at)->format($settings->dateFormate) : '' }}</td>
+            <td>{{ $option->updated_at ? Carbon::parse($option->updated_at)->format($settings->dateFormate) : '' }}</td>
+          </tr>
+        @empty
+          <tr><td colspan="5" class="text-center py-4">No option found</td></tr>
+        @endforelse
+      </tbody>
     </table>
-</div>
-@include('modal.option-modal', ['optionData' => null])
-<!-- Pagination -->
-<div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
-    <div>
-        Showing <strong>{{ $optionList->firstItem() }}</strong> to <strong>{{ $optionList->lastItem() }}</strong> of <strong>{{ $optionList->total() }}</strong> entries
-    </div>
+  </div>
+
+  @php
+    $optionList->appends(request()->query());
+    $currentPage = $optionList->currentPage();
+    $start = max(1, $currentPage - 4);
+    $end = min($optionList->lastPage(), $start + 9);
+  @endphp
+  <div class="card-footer d-flex flex-wrap gap-2 justify-content-between align-items-center p-3 border-top">
+    <div>Showing <strong>{{ $optionList->firstItem() ?? 0 }}</strong> to <strong>{{ $optionList->lastItem() ?? 0 }}</strong> of <strong>{{ $optionList->total() }}</strong> entries</div>
     <nav aria-label="Page navigation">
-        <ul class="pagination mb-0">
-            <!-- Previous Page Link -->
-            <li class="page-item {{ $optionList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $optionList->previousPageUrl() }}" aria-label="Previous">
-                    <span aria-hidden="true">&laquo;</span>
-                </a>
-            </li>
-
-            <!-- Pagination Links -->
-            @foreach ($optionList->getUrlRange(1, $optionList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $optionList->currentPage() ? 'active' : '' }}">
-                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
-                </li>
-            @endforeach
-
-            <!-- Next Page Link -->
-            <li class="page-item {{ $optionList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $optionList->nextPageUrl() }}" aria-label="Next">
-                    <span aria-hidden="true">&raquo;</span>
-                </a>
-            </li>
-        </ul>
+      <ul class="pagination mb-0">
+        <li class="page-item {{ $optionList->onFirstPage() ? 'disabled' : '' }}">
+          <a class="page-link" href="{{ $optionList->previousPageUrl() }}">&laquo;</a>
+        </li>
+        @for ($page = $start; $page <= $end; $page++)
+          <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
+            <a class="page-link" href="{{ $optionList->url($page) }}">{{ $page }}</a>
+          </li>
+        @endfor
+        <li class="page-item {{ $optionList->hasMorePages() ? '' : 'disabled' }}">
+          <a class="page-link" href="{{ $optionList->nextPageUrl() }}">&raquo;</a>
+        </li>
+      </ul>
     </nav>
+  </div>
 </div>
 
+{{-- View / edit popup --}}
+@include('modal.option-modal', ['optionData' => null])
 
-</div>
-<!-- Tenant Registration Modal -->
-<div class="modal fade" id="tenantRegistrationModal" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
+<div class="modal fade" id="tenantRegistrationModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">Option Creations</h5>
+        <h5 class="modal-title">Option Creation</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form id="tenant-form">
           @csrf
-          <!-- Form fields here -->
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-dots-horizontal"></i></span>
-            <input type="text" class="form-control" id="option_name" name="option_name" placeholder="Option Name" aria-label="Option Name" required />
-          </div>
+          <label for="option_name" class="form-label">Option Name</label>
+          <input type="text" class="form-control" id="option_name" name="option_name" required>
         </form>
       </div>
       <div class="modal-footer">
@@ -243,96 +109,33 @@
     </div>
   </div>
 </div>
-<!-- Alert container -->
+
 @include('content.alert.alert')
-
 @endsection
+
 @section('page-script')
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
-$(document).on('click', '.view-details', function() {
-    var id = $(this).data('id'); // Get the item ID from the data-id attribute
-
-    $.get('/option-view/' + id, function(data) {
-        $('#detailModal .modal-body').html(data); // Populate the modal body with fetched data
-        $('#detailModal').modal('show'); // Show the modal
-    }).fail(function() {
-        alert('Error fetching data. Please try again.');
+$(function () {
+    let debounceTimer;
+    $('#searchInput').on('input', () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => $('#filterForm').trigger('submit'), 1000);
     });
-});
-</script>
 
-<script>
-$(document).ready(function () {
+    $('.view-details').on('click', function () {
+        $.get("{{ url('/option-view') }}/" + $(this).data('id'))
+            .done(data => {
+                $('#detailModal .modal-body').html(data);
+                $('#detailModal').modal('show');
+            })
+            .fail(() => showAlert('Error fetching data. Please try again.', 'alert-danger', 'mdi mdi-alert-outline'));
+    });
+
     $('#tenant-form').on('submit', function (e) {
         e.preventDefault();
-
-        const formData = $(this).serialize();
-
-        $.ajax({
-            url: "{{ route('option-create') }}",
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                  $('#tenantRegistrationModal').modal('hide');
-
-                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-          setTimeout(() => {
-            window.location.href = "{{ route('option-list') }}";
-          }, 3000);
-        } else {
-          $('#tenantRegistrationModal').modal('hide');
-          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-          setTimeout(() => {
-            location.reload();
-          }, 3000);
-        }
-      },
-      error: function (xhr, status, error) {
         $('#tenantRegistrationModal').modal('hide');
-        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-        setTimeout(() => {
-          location.reload();
-        }, 3000);
-            }
-        });
-    });
-
-    function showAlert(message, alertType, iconClass) {
-    $('#alertMessage').text(message);
-    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-    $('#alertContainer').show();
-    $('#alertContainer .icon-left i').attr('class', iconClass);
-
-    $('.progress-bar').css('width', '100%');
-    setTimeout(() => {
-      $('.progress-bar').css('width', '0%');
-    }, 50);
-
-    setTimeout(() => {
-      $('#alertContainer').fadeOut();
-    }, 3000);
-  }
-});
-
-</script>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const rows = document.querySelectorAll('.clickable-row');
-    rows.forEach(row => {
-        row.addEventListener('dblclick', function() {
-            const detailRow = document.getElementById('details-' + this.getAttribute('data-id'));
-            if (detailRow.style.display === 'none' || detailRow.style.display === '') {
-                detailRow.style.display = 'table-row';
-            } else {
-                detailRow.style.display = 'none';
-            }
-        });
+        confirmAndSubmit('#tenant-form', "{{ route('option-create') }}");
     });
 });
 </script>
-  
 @endsection
-

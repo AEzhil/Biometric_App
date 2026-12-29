@@ -1,503 +1,190 @@
 @extends('layouts/contentNavbarLayout')
 @section('title', 'Status Category')
+@section('ui', 'new-ui')
 @section('content')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
-<style>/* Custom width for modal */
-.modal-lg-custom {
-  max-width: 1100px; /* Adjust this value as needed */
-}
-.status-badge {
-    cursor: pointer;
-}
-
+<style>
+.new-ui .u-toolbar .form-control { width:220px; }
+@media (max-width:576px) { .new-ui .u-toolbar > *, .new-ui .u-toolbar .form-control { width:100%; } }
 </style>
 
-<div class="row g-4 mb-6">
-  <div class="col-sm-6 col-xl-3 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div class="me-1">
-            <p class="text-heading mb-1">Total Category</p>
-            <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$totalCategory}}</h4>
-            </div>
-          </div>
-          <div class="avatar">
-            <div class="avatar-initial bg-label-primary rounded">
-              <div class="mdi mdi-package-variant mdi-36px"></div>
-            </div>
-          </div>
-        </div>
+{{-- Summary cards --}}
+<div class="row g-3 mb-4">
+  @foreach ([
+    ['Total Category', $totalCategory, 'package-variant', 'primary'],
+    ['Menu Category', $menuCategory, 'database', 'success'],
+    ['Non Menu', $nonMenu, 'timer-sand', 'warning'],
+    ['Both Category', $both, 'shape-outline', 'danger'],
+  ] as [$label, $count, $icon, $color])
+    <div class="col-sm-6 col-xl-3">
+      <div class="card u-stat">
+        <div><p class="mb-1">{{ $label }}</p><h3>{{ $count }}</h3></div>
+        <div class="avatar"><div class="avatar-initial bg-label-{{ $color }} rounded"><i class="mdi mdi-{{ $icon }} mdi-24px"></i></div></div>
       </div>
     </div>
-  </div>
-
-  <div class="col-sm-6 col-xl-3 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div class="me-1">
-            <p class="text-heading mb-1">Menu Category</p>
-            <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$menuCategory}}</h4>
-            </div>
-          </div>
-          <div class="avatar">
-            <div class="avatar-initial bg-label-success rounded">
-              <div class="mdi mdi-database mdi-36px scaleX-n1"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-sm-6 col-xl-3 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div class="me-1">
-            <p class="text-heading mb-1">Non Menu</p>
-            <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$nonMenu}}</h4>
-            </div>
-          </div>
-          <div class="avatar">
-            <div class="avatar-initial bg-label-warning rounded">
-              <div class="mdi mdi-timer-sand mdi-36px"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-sm-6 col-xl-3 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div class="me-1">
-            <p class="text-heading mb-1">Both Category</p>
-            <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{$both}}</h4>
-            </div>
-          </div>
-          <div class="avatar">
-            <div class="avatar-initial bg-label-danger rounded">
-              <div class="mdi mdi-cash mdi-36px"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+  @endforeach
 </div>
 
-<!-- Divider -->
-<hr class="my-4">
-
-<div class="card" style="margin-top: -50px;">
-    <div class="card-header border-bottom">
-        <div class="d-flex justify-content-between align-items-center">
-            <!-- Filters Heading -->
-            <h6 class="card-title mb-0">Filters</h6>
-
-            <!-- Reset Filters Button -->
-            <button type="button" class="btn btn-danger ms-2" onclick="resetFilters()">Reset Filters</button>
-        </div>
-        <form method="GET" action="{{ route('status-category-list') }}" id="filterForm">
-            
-    </div>
-</div>
-
-<div class="card" style="margin-top: -10px;">
-    <div class="card-header d-flex justify-content-between align-items-center">
-    <div>
-    
-</div>
-
-        <div class="d-flex align-items-center">
-            <!-- Single Date Field for Date Range -->
-            <div class="ms-2">
-                <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
-            </div>
-            <!-- Search Field -->
-            <div class="ms-2">
-                <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search" id="searchInput">
-            </div>
-
-            <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-             Add Category
-           </button>
-        </div>
-    </div>
+<div class="card">
+  <div class="card-header border-bottom">
+    <form method="GET" action="{{ route('status-category-list') }}" id="filterForm" class="u-toolbar">
+      <input type="search" name="search" id="searchInput" value="{{ request('search') }}" class="form-control" placeholder="Search">
+      <input type="text" id="filterDateRange" name="filter_date_range" value="{{ request('filter_date_range') }}" class="form-control" placeholder="Select Date Range">
+      <a href="{{ route('status-category-list') }}" class="btn btn-outline-secondary">Reset</a>
+      <button type="button" class="btn btn-primary ms-auto" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
+        <i class="mdi mdi-plus me-1"></i> Add Category
+      </button>
     </form>
+  </div>
 
-  <!-- Scrollable table -->
-  <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
+  <div class="card-datatable table-responsive" style="max-height:500px;">
     <table class="table table-hover">
-        <thead>
-            <tr>
-                <th style="width: 4px"></th>                
-                <th style="width: 18px; text-align: center;">S.NO</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Category ID</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Menu ID</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Name</th>
-                <th style="min-width: 150px; max-width: 100%; text-align: center;">Menu</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach($statusCategoryList as $index => $statusCategory)
-            <!-- Main row -->
-          
-            <tr class="clickable-row"
-             data-id="{{ $statusCategory->id }}" 
-            data-name="{{$statusCategory->name}}" 
-            data-menuID="{{$statusCategory->menu_id}}" 
-            data-menuName="{{$statusCategory->menuInfo->name ?? ''}}">
+      <thead>
+        <tr>
+          <th></th>
+          @foreach (['S.No','Category ID','Menu ID','Name','Menu'] as $heading)
+            <th>{{ $heading }}</th>
+          @endforeach
+        </tr>
+      </thead>
+      <tbody>
+        @forelse($statusCategoryList as $index => $statusCategory)
+          <tr class="clickable-row"
+              data-id="{{ $statusCategory->id }}"
+              data-name="{{ $statusCategory->name }}"
+              data-menuid="{{ $statusCategory->menu_id ?? 0 }}">
             <td>
-                    <div class="circle-btn">
-                        <i class="mdi mdi-eye view-details" style="cursor:pointer;"></i>
-                        @if (auth()->user()->id == 1)
-                        <i class="hover-link mdi mdi-delete delete-icon" style="cursor:pointer;" title="Delete" data-id="{{ $statusCategory->id }}" data-type="job"></i>
-                        @endif
-                    </div>
-                </td> 
-                <td style="text-align: center;">
-                    {{ ($statusCategoryList->currentPage() - 1) * $statusCategoryList->perPage() + $index + 1 }} <!-- Pagination S.NO -->
-                </td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $statusCategory->id }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $statusCategory->menu_id }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $statusCategory->name }}</td>
-                <td style="min-width: 150px; max-width: 100%;">{{ $statusCategory->menuInfo->name ?? "Non Menu" }}</td>
-            </tr>
-            @endforeach
-        </tbody>
+              <div class="circle-btn">
+                <i class="mdi mdi-eye view-details" title="View / Edit"></i>
+                @if (auth()->user()->id == 1)
+                  <i class="mdi mdi-delete delete-icon" title="Delete" data-id="{{ $statusCategory->id }}" data-type="job"></i>
+                @endif
+              </div>
+            </td>
+            <td>{{ $statusCategoryList->firstItem() + $index }}</td>
+            <td>{{ $statusCategory->id }}</td>
+            <td>{{ $statusCategory->menu_id }}</td>
+            <td>{{ $statusCategory->name }}</td>
+            <td>
+              <span class="badge bg-label-{{ $statusCategory->menuInfo ? 'primary' : 'secondary' }}">{{ $statusCategory->menuInfo->name ?? 'Non Menu' }}</span>
+            </td>
+          </tr>
+        @empty
+          <tr><td colspan="6" class="text-center py-4">No category found</td></tr>
+        @endforelse
+      </tbody>
     </table>
-</div>
+  </div>
 
-
-<!-- Pagination -->
-<div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
-    <div>
-        Showing <strong>{{ $statusCategoryList->firstItem() }}</strong> to <strong>{{ $statusCategoryList->lastItem() }}</strong> of <strong>{{ $statusCategoryList->total() }}</strong> entries
-    </div>
+  @php
+    $statusCategoryList->appends(request()->query());
+    $currentPage = $statusCategoryList->currentPage();
+    $start = max(1, $currentPage - 4);
+    $end = min($statusCategoryList->lastPage(), $start + 9);
+  @endphp
+  <div class="card-footer d-flex flex-wrap gap-2 justify-content-between align-items-center p-3 border-top">
+    <div>Showing <strong>{{ $statusCategoryList->firstItem() ?? 0 }}</strong> to <strong>{{ $statusCategoryList->lastItem() ?? 0 }}</strong> of <strong>{{ $statusCategoryList->total() }}</strong> entries</div>
     <nav aria-label="Page navigation">
-        <ul class="pagination mb-0">
-            <!-- Previous Page Link -->
-            <li class="page-item {{ $statusCategoryList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $statusCategoryList->previousPageUrl() }}" aria-label="Previous">
-                    <span aria-hidden="true">&laquo;</span>
-                </a>
-            </li>
-
-            <!-- Pagination Links -->
-            @foreach ($statusCategoryList->getUrlRange(1, $statusCategoryList->lastPage()) as $page => $url)
-                <li class="page-item {{ $page == $statusCategoryList->currentPage() ? 'active' : '' }}">
-                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
-                </li>
-            @endforeach
-
-            <!-- Next Page Link -->
-            <li class="page-item {{ $statusCategoryList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $statusCategoryList->nextPageUrl() }}" aria-label="Next">
-                    <span aria-hidden="true">&raquo;</span>
-                </a>
-            </li>
-        </ul>
+      <ul class="pagination mb-0">
+        <li class="page-item {{ $statusCategoryList->onFirstPage() ? 'disabled' : '' }}">
+          <a class="page-link" href="{{ $statusCategoryList->previousPageUrl() }}">&laquo;</a>
+        </li>
+        @for ($page = $start; $page <= $end; $page++)
+          <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
+            <a class="page-link" href="{{ $statusCategoryList->url($page) }}">{{ $page }}</a>
+          </li>
+        @endfor
+        <li class="page-item {{ $statusCategoryList->hasMorePages() ? '' : 'disabled' }}">
+          <a class="page-link" href="{{ $statusCategoryList->nextPageUrl() }}">&raquo;</a>
+        </li>
+      </ul>
     </nav>
+  </div>
 </div>
 
-</div>
-<!-- Tenant Registration Modal -->
-<div class="modal fade" id="tenantRegistrationModal" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
+{{-- Add and Edit popups --}}
+@foreach ([
+  ['tenantRegistrationModal', 'tenant-form', '', 'New Category', 'Submit'],
+  ['categoryModal', 'category-form', '_edit', 'Category Updation', 'Update'],
+] as [$modalId, $formId, $suffix, $title, $button])
+<div class="modal fade" id="{{ $modalId }}" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">New Category</h5>
+        <h5 class="modal-title">{{ $title }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <form id="tenant-form">
+        <form id="{{ $formId }}">
           @csrf
-          <!-- Product Name -->
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-package-variant"></i></span>
-            <input type="text" class="form-control" id="name" name="name" placeholder="Category Name" aria-label="Category Name" required />
-          </div>
+          @if ($suffix)
+            <input type="hidden" id="id" name="id" value="">
+          @endif
 
-          
-          <div class="mb-4">
-            <label for="menu" class="form-label">Menu Category</label>
-            <div class="input-group input-group-merge">
-              <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
-              <select id="menu" name="menu" class="form-select text-capitalize">
-                <option value="0">Non Menu</option>
-                @foreach($menuList as $menu)
-                  <option value="{{ $menu->id }}">{{ $menu->name }}</option>
-                @endforeach
-              </select>
-            </div>
-          </div>
+          <label for="name{{ $suffix }}" class="form-label">Category Name</label>
+          <input type="text" class="form-control mb-3" id="name{{ $suffix }}" name="name" required>
 
-          
+          <label for="menu{{ $suffix }}" class="form-label">Menu Category</label>
+          <select id="menu{{ $suffix }}" name="menu" class="form-select">
+            <option value="0">Non Menu</option>
+            @foreach($menuList as $menu)
+              <option value="{{ $menu->id }}">{{ $menu->name }}</option>
+            @endforeach
+          </select>
         </form>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="tenant-form">Submit</button>
+        <button type="submit" class="btn btn-primary" form="{{ $formId }}">{{ $button }}</button>
       </div>
     </div>
   </div>
 </div>
+@endforeach
 
-
-
-<div class="modal fade" id="categoryModal" tabindex="-1" aria-labelledby="categoryModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">Category</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="category-form">
-          @csrf
-          <!-- Product Name -->
-          <input type="hidden" class="form-control" id="id" name="id" value="" required />
-
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-package-variant"></i></span>
-            <input type="text" class="form-control" id="name_edit" name="name" placeholder="Category Name" aria-label="Category Name" required />
-          </div>
-
-          
-          <div class="mb-4">
-            <label for="menu" class="form-label">Menu Category</label>
-            <div class="input-group input-group-merge">
-              <span id="input-group-text" class="input-group-text"><i class="mdi mdi-format-list-bulleted"></i></span>
-              <select id="menu_edit" name="menu" class="form-select text-capitalize">
-                <option value="0">Non Menu</option>
-                @foreach($menuList as $menu)
-                  <option value="{{ $menu->id }}">{{ $menu->name }}</option>
-                @endforeach
-              </select>
-            </div>
-          </div>
-
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="category-form">Update</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-
-
-<!-- Alert container -->
 @include('content.alert.alert')
-
-@endsection 
-@section('page-script')
-<script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-<script>
-    function resetFilters() {
-        
-        document.getElementById('filterDateRange').value = "";
-        document.getElementById('searchInput').value = "";
-
-        document.getElementById('filterForm').submit();
-    }
-</script>
-<script>
-    flatpickr("#filterDateRange", {
-    mode: "range", // Enable date range selection
-    dateFormat: "Y-m-d", // Format the selected dates
-    onClose: function(selectedDates, dateStr, instance) {
-        // Submit the form when the date range selection is complete
-        document.getElementById('filterForm').submit();
-    }
-});
-
-</script>
-<script>
-    let debounceTimer;
-
-    // Debounce function to delay search submission
-    function debounceSearch() {
-        clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(function() {
-            document.getElementById('filterForm').submit(); 
-        }, 1000); 
-    }
-
-    // Attach the debounce function to the search input
-    document.getElementById('searchInput').addEventListener('input', debounceSearch);
-</script>
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.view-details').forEach(item => {
-        item.addEventListener('click', function () {
-            let row = this.closest('tr');
-
-            let name = row.getAttribute('data-name');
-            let menuID = row.getAttribute('data-menuID');
-            let id = row.getAttribute('data-id');
-
-            document.getElementById('name_edit').value = name;
-            document.getElementById('id').value = id;
-            document.getElementById('menu_edit').value = menuID; 
-            
-            var modal = new bootstrap.Modal(document.getElementById('categoryModal'), {});
-            modal.show();
-        });
-    });
-
-
-});
-
-</script>
-
-<script>
-$(document).ready(function () {
-    $('#tenant-form').on('submit', function (e) {
-        e.preventDefault();
-
-        const formData = $(this).serialize();
-        showLoader();
-        $.ajax({
-            url: "{{ route('status-category-create') }}",
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                  hideLoader();
-                  $('#tenantRegistrationModal').modal('hide');
-
-                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-          setTimeout(() => {
-            window.location.href = "{{ route('status-category-list') }}";
-          }, 3000);
-        } else {
-          $('#tenantRegistrationModal').modal('hide');
-          hideLoader();
-          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-          setTimeout(() => {
-          // location.reload();
-          }, 3000);
-        }
-      },
-      error: function (xhr, status, error) {
-        $('#tenantRegistrationModal').modal('hide');
-        hideLoader();
-        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-        setTimeout(() => {
-        // location.reload();
-        }, 3000);
-            }
-        });
-    });
-
-    function showLoader() {
-        $('#loadingOverlay').fadeIn();
-    }
-
-    function hideLoader() {
-        $('#loadingOverlay').fadeOut();
-    }
-
-    function showAlert(message, alertType, iconClass) {
-    $('#alertMessage').text(message);
-    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-    $('#alertContainer').show();
-    $('#alertContainer .icon-left i').attr('class', iconClass);
-
-    $('.progress-bar').css('width', '100%');
-    setTimeout(() => {
-      $('.progress-bar').css('width', '0%');
-    }, 50);
-
-    setTimeout(() => {
-      $('#alertContainer').fadeOut();
-    }, 3000);
-  }
-});
-
-</script>
-
-<script>
-$(document).ready(function () {
-    $('#category-form').on('submit', function (e) {
-        e.preventDefault();
-
-        const formData = $(this).serialize();
-        showLoader();
-        $.ajax({
-            url: "{{ route('status-category-update') }}",
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                  $('#productModal').modal('hide');
-                  hideLoader();
-                  showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-          setTimeout(() => {
-            location.reload();
-          }, 3000);
-        } else {
-          $('#productModal').modal('hide');
-          hideLoader();
-          showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-          setTimeout(() => {
-          // location.reload();
-          }, 3000);
-        }
-      },
-      error: function (xhr, status, error) {
-        $('#tenantRegistrationModal').modal('hide');
-        hideLoader();
-        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-        setTimeout(() => {
-        // location.reload();
-        }, 3000);
-            }
-        });
-    });
-
-    function showLoader() {
-        $('#loadingOverlay').fadeIn();
-    }
-
-    function hideLoader() {
-        $('#loadingOverlay').fadeOut();
-    }
-    
-    function showAlert(message, alertType, iconClass) {
-    $('#alertMessage').text(message);
-    $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-    $('#alertContainer').show();
-    $('#alertContainer .icon-left i').attr('class', iconClass);
-
-    $('.progress-bar').css('width', '100%');
-    setTimeout(() => {
-      $('.progress-bar').css('width', '0%');
-    }, 50);
-
-    setTimeout(() => {
-      $('#alertContainer').fadeOut();
-    }, 3000);
-  }
-});
-
-</script>
-
 @endsection
 
+@section('page-script')
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+const byId = id => document.getElementById(id);
+
+flatpickr('#filterDateRange', {
+    mode: 'range',
+    dateFormat: 'Y-m-d',
+    onClose: () => byId('filterForm').submit()
+});
+
+let debounceTimer;
+byId('searchInput').addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => byId('filterForm').submit(), 1000);
+});
+
+document.querySelectorAll('.view-details').forEach(icon => {
+    icon.addEventListener('click', () => {
+        const row = icon.closest('tr').dataset;
+        byId('id').value = row.id;
+        byId('name_edit').value = row.name;
+        byId('menu_edit').value = row.menuid;
+        bootstrap.Modal.getOrCreateInstance(byId('categoryModal')).show();
+    });
+});
+
+// Form submits (confirmAndSubmit is in commonMaster)
+$(function () {
+    [
+        ['#tenant-form', '#tenantRegistrationModal', "{{ route('status-category-create') }}"],
+        ['#category-form', '#categoryModal', "{{ route('status-category-update') }}"]
+    ].forEach(([form, modal, url]) => {
+        $(form).on('submit', function (e) {
+            e.preventDefault();
+            $(modal).modal('hide');
+            confirmAndSubmit(form, url);
+        });
+    });
+});
+</script>
+@endsection

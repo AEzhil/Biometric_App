@@ -1,0 +1,32 @@
+.new-ui body { background:#f5f7fb; font-family:'Inter', sans-serif; }
+
+/* Sidebar */
+.new-ui .layout-menu { background:#fff !important; border-right:1px solid #e8eaf2; }
+.new-ui .menu-item.active > .menu-link:not(.menu-toggle) { background:var(--primary-color) !important; color:#fff !important; }
+
+/* Cards */
+.new-ui .card { border:1px solid #e8eaf2; border-radius:14px; box-shadow:0 2px 10px rgba(30,27,75,.05); }
+
+/* Buttons */
+.new-ui .btn-primary { background-color:var(--primary-color) !important; border-color:var(--primary-color) !important; border-radius:8px; }
+
+/* Forms */
+.new-ui .form-control, .new-ui .form-select { border-radius:8px; }
+
+/* Summary cards */
+.new-ui .u-stat { flex-direction:row; align-items:center; justify-content:space-between; padding:18px 20px; }
+.new-ui .u-stat h3 { margin:0; font-weight:700; }
+
+/* Toolbar */
+.new-ui .u-toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.new-ui .card-header.u-toolbar { justify-content:space-between; }
+
+/* Tables */
+.new-ui .card-datatable { overflow:auto !important; }
+.new-ui .table thead th { position:sticky; top:0; z-index:2; white-space:nowrap; text-align:left !important; background:#eef2ff; color:#312e81; font-weight:600; }
+.new-ui .table tbody td { vertical-align:middle; }
+.new-ui .table tbody tr:hover { background:#f8f9ff; }
+
+/* Action icons */
+.new-ui .circle-btn { display:flex; gap:6px; }
+.new-ui .circle-btn i { width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; background:#eef2ff; color:var(--primary-color); cursor:pointer; }

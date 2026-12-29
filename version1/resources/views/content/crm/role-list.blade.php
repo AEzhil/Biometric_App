@@ -1,473 +1,152 @@
+@php
+use Carbon\Carbon;
+@endphp
 @extends('layouts/contentNavbarLayout')
 @section('title', 'Role')
+@section('ui', 'new-ui')
 @section('content')
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-<style>/* Custom width for modal */
-.modal-lg-custom {
-  max-width: 1100px; /* Adjust this value as needed */
-}
-.status-badge {
-    cursor: pointer;
-}
-
-</style>
-
-<div class="row g-4 mb-6">
-  <div class="col-sm-6 col-xl-3 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div class="me-1">
-            <p class="text-heading mb-1">Total Roles</p>
-            <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{ $totalRoles }}</h4>
-            </div>
-          </div>
-          <div class="avatar">
-            <div class="avatar-initial bg-label-primary rounded">
-              <div class="mdi mdi-account mdi-36px"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  
-  <div class="col-sm-6 col-xl-3 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div class="me-1">
-            <p class="text-heading mb-1">Active Roles</p>
-            <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{ $activeRoles }}</h4>
-            </div>
-          </div>
-          <div class="avatar">
-            <div class="avatar-initial bg-label-success rounded">
-              <div class="mdi mdi-check-decagram mdi-36px"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-sm-6 col-xl-3 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div class="me-1">
-            <p class="text-heading mb-1">Inactive Roles</p>
-            <div class="d-flex align-items-center">
-              <h4 class="mb-1 me-2">{{ $inActiveRoles }}</h4>
-            </div>
-          </div>
-          <div class="avatar">
-            <div class="avatar-initial bg-label-danger rounded">
-              <div class="mdi mdi-close-circle-outline mdi-36px"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Divider -->
-<hr class="my-4">
-
-<!-- Add margin to create space between the filters and the export/search/add section -->
-<div class="card" style="margin-top: -10px;">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <!-- Export button -->
-    <div>
-      <!-- <button class="btn btn-secondary dropdown-toggle">
-        <i class="mdi mdi-download"></i> Export
-      </button> -->
-    </div>
-
-    <!-- Search bar and Add New User -->
-    <div class="d-flex align-items-center">
-      <form method="GET" action="{{ route('role-list') }}" id="filterForm">
-      <div class="me-3">
-          <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search" id="searchInput">
-      </div>
-      </form>
-      
-      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
-        Create New Role
-      </button>
-    
-    </div>
-  </div>
-
-  <!-- Scrollable table -->
-  <div class="card-datatable table-responsive" style="max-height: 500px; overflow-y: hidden; overflow-x: auto;">
-    <table class="table table-hover">
-        <thead>
-            <tr>
-                <th style="width: 4px"></th>                
-                <th style="width: 18px; text-align: center;">S.NO</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Status</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Role</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Main Menu</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Sub Menu</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Created At</th>
-                <th style=" min-width: 150px; max-width: 100%; text-align: center;">Updated At</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach($roleList as $index => $role)
-            <!-- Main row -->
-            <tr class="clickable-row" 
-            data-id="{{ $role->id }}"
-            data-role="{{ $role->role }}"
-            data-menu='{{ json_encode($role->menu) }}'
-            data-subMenu="{{ json_encode($role->sub_menu) }}"
-            data-option="{{ json_encode($role->option) }}"
-            data-type="{{ $role->type }}"
-            data-status="{{ $role->status }}"
-            >
-                <td>
-                    <div class="circle-btn">
-                    <i class="hover-link mdi mdi-account  role-details" style="cursor:pointer;" title="Role"></i>                        
-                    <i class="hover-link mdi mdi-menu  menu-details" style="cursor:pointer;" title="Menu"></i>
-                    <i class="hover-link mdi mdi-cogs  option-details" style="cursor:pointer;" title="Option" ></i>
-                    </div>
-                </td> 
-                <td style="text-align: center;">{{ ($roleList->currentPage() - 1) * $roleList->perPage() + $index + 1 }}</td>
-                <td style="min-width: 150px; max-width: 100%;">
-                      <span 
-                          class="badge status-badge" 
-                          style="background-color: {{ $role->statusInfo->color }};" 
-                          onclick="openStatusModal('{{ $role->id }}','{{$role->status}}')">
-                          {{ $role->statusInfo->name }}
-                      </span>
-                  </td>
-
-                <td style=" min-width: 150px; max-width: 100%;">{{ $role->role }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $role->menuNames }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $role->subMenuNames }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $role->created_at }}</td>
-                <td style=" min-width: 150px; max-width: 100%;">{{ $role->updated_at }}</td>
-            </tr>
-            @endforeach
-        </tbody>
-    </table>
-</div>
-</div>
-
-<div class="modal fade" id="roleModal" tabindex="-1" aria-labelledby="roleModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="roleModalLabel">Role Updations</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="role-form">
-          @csrf
-          <input type="hidden" class="form-label" name="role_id" id="role-id" value="0"> 
-          <input type="hidden" class="form-label" name="type" id="role_type" value="1">
-          <div class="mb-4">
-          <div class="form-floating form-floating-outline">
-                <input type="text" class="form-control" id="role-role" name="role" value="" />
-                <label for="role-role"><i class="mdi mdi-account"></i> Role</label>
-          </div>
-            </div>  
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="role-form">Update</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal fade" id="menuModal" tabindex="-1" aria-labelledby="menuModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="menuModalLabel">Menu Updations</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="menu-form">
-          @csrf
-          <input type="hidden" class="form-label" name="role_id" id="menu-id" value="0"> 
-          <div class="mb-4">
-          <label class="form-label d-flex align-items-center">
-              Main Menu
-              <div class="d-flex align-items-center ms-0 ml-0" style="margin-left: 10px;">
-                <input class="form-check-input ms-2" type="checkbox" id="edit-check-all-main" />
-                <span class="ms-2">Check All</span>
-              </div>
-            </label>
-
-            <div id="edit-mainMenu">
-              @foreach ($menus as $menu)
-                @if (empty($menu->parent_id)) <!-- Check if menu has no parent -->
-                  <div class="form-check">
-                    <input class="form-check-input edit-main-menu-checkbox" type="checkbox" value="{{ $menu->id }}" id="edit-menu-{{ $menu->id }}" name="menu[]">
-                    <label class="form-check-label" for="edit-menu-{{ $menu->id }}">
-                      {{ $menu->name }}
-                    </label>
-                  </div>
-
-                  <!-- Check if this main menu has submenus -->
-                  @php
-                    $hasSubmenu = $menus->where('parent_id', $menu->id)->count() > 0;
-                  @endphp
-
-                  @if ($hasSubmenu) <!-- Only show submenu if it exists -->
-                    <div class="edit-submenus" id="edit-submenus-{{ $menu->id }}" style="display:none;">
-                      <label  class="form-label mt-3">Sub Menu</label>
-                      @foreach ($menus as $submenu)
-                        @if ($submenu->parent_id == $menu->id)
-                          <div class="ms-4 form-check">
-                            <input class="form-check-input edit-submenu-checkbox" type="checkbox" value="{{ $submenu->id }}" id="edit-submenu-{{ $submenu->id }}" name="sub_menu[]">
-                            <label class="form-check-label" for="edit-submenu-{{ $submenu->id }}">
-                              {{ $submenu->name }}
-                            </label>
-                          </div>
-                        @endif
-                      @endforeach
-                    </div>
-                  @endif
-                @endif
-              @endforeach
-            </div>
-          </div>
-
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="menu-form">Update</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal fade" id="optionModal" tabindex="-1"
-     aria-labelledby="optionModalLabel" aria-hidden="true">
-
-    <div class="modal-dialog">
-        <div class="modal-content">
-
-            <div class="modal-header">
-                <h5 class="modal-title" id="optionModalLabel">
-                    Option Updations
-                </h5>
-
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="modal"
-                        aria-label="Close">
-                </button>
-            </div>
-
-            <div class="modal-body">
-
-                <form id="option-form">
-                    @csrf
-
-                    <input type="hidden"
-                           name="role_id"
-                           id="option-id"
-                           value="0">
-
-                    <div class="mb-3">
-                        <label class="form-label">Options</label>
-
-                        <div class="form-check">
-                            <input class="form-check-input option-checkbox"
-                                   type="checkbox"
-                                   name="option[]"
-                                   value="1"
-                                   id="option-edit">
-
-                            <label class="form-check-label"
-                                   for="option-edit">
-                                Edit
-                            </label>
-                        </div>
-
-                        <div class="form-check">
-                            <input class="form-check-input option-checkbox"
-                                   type="checkbox"
-                                   name="option[]"
-                                   value="2"
-                                   id="option-delete">
-
-                            <label class="form-check-label"
-                                   for="option-delete">
-                                Delete
-                            </label>
-                        </div>
-
-                    </div>
-
-                </form>
-
-            </div>
-
-            <div class="modal-footer">
-
-                <button type="button"
-                        class="btn btn-secondary"
-                        data-bs-dismiss="modal">
-                    Close
-                </button>
-
-                <button type="submit"
-                        class="btn btn-primary"
-                        form="option-form">
-                    Update
-                </button>
-
-            </div>
-
-        </div>
-    </div>
-</div>
-<div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="statusModalLabel">Staus Updations</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="status-form">
-          @csrf
-          <input type="hidden" class="form-label" name="role_id" id="status-id" value="0"> 
-          <div class="mb-4">
-              <label for="role-status" class="form-label">Status</label>
-              <select id="role-status" name="status" class="form-select text-capitalize w-100">
-                <option value="" disabled selected>Select Status</option>
-                @foreach($statusList as $status)
-                  <option value="{{ $status->id }}">{{ $status->name }}</option>
-                @endforeach
-              </select>
-            </div>
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="status-form">Update</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-
-<!-- Pagination -->
 @php
-    $currentPage = $roleList->currentPage();
-    $lastPage = $roleList->lastPage();
-    $start = max(1, $currentPage - 4); // Ensure the first page starts correctly
-    $end = min($lastPage, $start + 9); // Limit to 10 pages
+  // Only the "User" type is used for roles
+  $userTypeId = $types->first(fn ($item) => strtolower($item->name) === 'user')?->id;
 @endphp
 
-<div class="card-footer d-flex justify-content-between align-items-center p-3 bg-light border-top">
-    <div>
-        Showing <strong>{{ $roleList->firstItem() }}</strong> to <strong>{{ $roleList->lastItem() }}</strong> of <strong>{{ $roleList->total() }}</strong> entries
+<style>
+.status-badge { cursor:pointer; }
+.new-ui .menu-tree { max-height:300px; overflow-y:auto; border:1px solid #e8eaf2; border-radius:8px; padding:12px; }
+.new-ui .submenus { display:none; margin:4px 0 10px 24px; }
+</style>
+
+{{-- Summary cards --}}
+<div class="row g-3 mb-4">
+  @foreach ([
+    ['Total Roles', $totalRoles, 'account-group-outline', 'primary'],
+    ['Active Roles', $activeRoles, 'check-decagram', 'success'],
+    ['Inactive Roles', $inActiveRoles, 'close-circle-outline', 'danger'],
+  ] as [$label, $count, $icon, $color])
+    <div class="col-md-4">
+      <div class="card u-stat">
+        <div><p class="mb-1">{{ $label }}</p><h3>{{ $count }}</h3></div>
+        <div class="avatar"><div class="avatar-initial bg-label-{{ $color }} rounded"><i class="mdi mdi-{{ $icon }} mdi-24px"></i></div></div>
+      </div>
     </div>
+  @endforeach
+</div>
+
+<div class="card">
+  <div class="card-header border-bottom u-toolbar">
+    <form method="GET" action="{{ route('role-list') }}" id="filterForm">
+      <input type="search" name="search" id="searchInput" value="{{ request('search') }}" class="form-control" placeholder="Search role">
+    </form>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tenantRegistrationModal">
+      <i class="mdi mdi-plus me-1"></i> Create New Role
+    </button>
+  </div>
+
+  <div class="card-datatable table-responsive" style="max-height:500px;">
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th></th>
+          @foreach (['S.No','Status','Role','Main Menu','Sub Menu','Created At','Updated At'] as $heading)
+            <th>{{ $heading }}</th>
+          @endforeach
+        </tr>
+      </thead>
+      <tbody>
+        @forelse($roleList as $index => $role)
+          <tr class="clickable-row"
+              data-id="{{ $role->id }}"
+              data-role="{{ $role->role }}"
+              data-menu="{{ json_encode($role->menu) }}"
+              data-submenu="{{ json_encode($role->sub_menu) }}">
+            <td>
+              <div class="circle-btn">
+                <i class="mdi mdi-account role-details" title="Edit Role"></i>
+                <i class="mdi mdi-menu menu-details" title="Edit Menu"></i>
+              </div>
+            </td>
+            <td>{{ $roleList->firstItem() + $index }}</td>
+            <td>
+              <span class="badge status-badge" style="background-color: {{ $role->statusInfo?->color }};"
+                    onclick="openStatusModal('{{ $role->id }}','{{ $role->status }}')">
+                {{ $role->statusInfo?->name }}
+              </span>
+            </td>
+            <td>{{ $role->role }}</td>
+            <td style="min-width:220px;">{{ $role->menuNames }}</td>
+            <td style="min-width:220px;">{{ $role->subMenuNames }}</td>
+            <td class="text-nowrap">{{ $role->created_at ? Carbon::parse($role->created_at)->format($settings->dateFormate) : '' }}</td>
+            <td class="text-nowrap">{{ $role->updated_at ? Carbon::parse($role->updated_at)->format($settings->dateFormate) : '' }}</td>
+          </tr>
+        @empty
+          <tr><td colspan="8" class="text-center py-4">No roles found</td></tr>
+        @endforelse
+      </tbody>
+    </table>
+  </div>
+
+  @php
+    $roleList->appends(request()->query());
+    $currentPage = $roleList->currentPage();
+    $start = max(1, $currentPage - 4);
+    $end = min($roleList->lastPage(), $start + 9);
+  @endphp
+  <div class="card-footer d-flex flex-wrap gap-2 justify-content-between align-items-center p-3 border-top">
+    <div>Showing <strong>{{ $roleList->firstItem() ?? 0 }}</strong> to <strong>{{ $roleList->lastItem() ?? 0 }}</strong> of <strong>{{ $roleList->total() }}</strong> entries</div>
     <nav aria-label="Page navigation">
-        <ul class="pagination mb-0">
-            <!-- Previous Page Link -->
-            <li class="page-item {{ $roleList->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $roleList->previousPageUrl() }}" aria-label="Previous">
-                    <span aria-hidden="true">&laquo;</span>
-                </a>
-            </li>
-
-            <!-- Pagination Links (Limited to 10) -->
-            @for ($page = $start; $page <= $end; $page++)
-                <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
-                    <a class="page-link" href="{{ $roleList->url($page) }}">{{ $page }}</a>
-                </li>
-            @endfor
-
-            <!-- Next Page Link -->
-            <li class="page-item {{ $roleList->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $roleList->nextPageUrl() }}" aria-label="Next">
-                    <span aria-hidden="true">&raquo;</span>
-                </a>
-            </li>
-        </ul>
+      <ul class="pagination mb-0">
+        <li class="page-item {{ $roleList->onFirstPage() ? 'disabled' : '' }}">
+          <a class="page-link" href="{{ $roleList->previousPageUrl() }}">&laquo;</a>
+        </li>
+        @for ($page = $start; $page <= $end; $page++)
+          <li class="page-item {{ $page == $currentPage ? 'active' : '' }}">
+            <a class="page-link" href="{{ $roleList->url($page) }}">{{ $page }}</a>
+          </li>
+        @endfor
+        <li class="page-item {{ $roleList->hasMorePages() ? '' : 'disabled' }}">
+          <a class="page-link" href="{{ $roleList->nextPageUrl() }}">&raquo;</a>
+        </li>
+      </ul>
     </nav>
+  </div>
 </div>
 
-</div>
-<!-- Tenant Registration Modal -->
-<div class="modal fade" id="tenantRegistrationModal" tabindex="-1" aria-labelledby="tenantRegistrationModalLabel" aria-hidden="true">
+{{-- Create role --}}
+<div class="modal fade" id="tenantRegistrationModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="tenantRegistrationModalLabel">Role Creations</h5>
+        <h5 class="modal-title">Role Creation</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form id="tenant-form">
           @csrf
-          <!-- Role Input -->
-           <input type="hidden" class="form-label" name="type" id="type" value="1">
-          <div class="input-group input-group-merge mb-4">
-            <span id="input-group-text" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-            <input type="text" class="form-control" id="role" name="role" placeholder="Role" aria-label="Role" required />
+          <input type="text" class="form-control mb-4" id="role" name="role" placeholder="Role" required>
+          <input type="hidden" name="type" value="{{ $userTypeId }}">
+
+          <div class="form-check mb-2">
+            <input class="form-check-input check-all" type="checkbox" id="check-all-main">
+            <label class="form-check-label fw-semibold" for="check-all-main">Main Menu (Check All)</label>
           </div>
-          <!-- Main Menu -->
-          <div class="mb-4">
-          <label class="form-label d-flex align-items-center">
-              Main Menu
-              <div class="d-flex align-items-center ms-0 ml-0" style="margin-left: 10px;">
-                <input class="form-check-input ms-2" type="checkbox" id="check-all-main" />
-                <span class="ms-2">Check All</span>
-              </div>
-            </label>
-
-            <div id="mainMenu">
-              @foreach ($menus as $menu)
-                @if (empty($menu->parent_id)) <!-- Check if menu has no parent -->
-                  <div class="form-check">
-                    <input class="form-check-input main-menu-checkbox" type="checkbox" value="{{ $menu->id }}" id="menu-{{ $menu->id }}" name="menu[]">
-                    <label class="form-check-label" for="menu-{{ $menu->id }}">
-                      {{ $menu->name }}
-                    </label>
-                  </div>
-
-                  <!-- Check if this main menu has submenus -->
-                  @php
-                    $hasSubmenu = $menus->where('parent_id', $menu->id)->count() > 0;
-                  @endphp
-
-                  @if ($hasSubmenu) <!-- Only show submenu if it exists -->
-                    <div class="submenus" id="submenus-{{ $menu->id }}" style="display:none;">
-                      <label  class="form-label mt-3">Sub Menu</label>
-                      @foreach ($menus as $submenu)
-                        @if ($submenu->parent_id == $menu->id)
-                          <div class="ms-4 form-check">
-                            <input class="form-check-input submenu-checkbox" type="checkbox" value="{{ $submenu->id }}" id="submenu-{{ $submenu->id }}" name="sub_menu[]">
-                            <label class="form-check-label" for="submenu-{{ $submenu->id }}">
-                              {{ $submenu->name }}
-                            </label>
-                          </div>
-                        @endif
-                      @endforeach
+          <div class="menu-tree">
+            @foreach ($menus->filter(fn ($item) => empty($item->parent_id)) as $menu)
+              <div class="menu-group">
+                <div class="form-check">
+                  <input class="form-check-input main-menu" type="checkbox" name="menu[]" value="{{ $menu->id }}" id="add-menu-{{ $menu->id }}">
+                  <label class="form-check-label" for="add-menu-{{ $menu->id }}">{{ $menu->name }}</label>
+                </div>
+                <div class="submenus">
+                  @foreach ($menus->where('parent_id', $menu->id) as $sub)
+                    <div class="form-check">
+                      <input class="form-check-input sub-menu" type="checkbox" name="sub_menu[]" value="{{ $sub->id }}" id="add-sub-{{ $sub->id }}">
+                      <label class="form-check-label" for="add-sub-{{ $sub->id }}">{{ $sub->name }}</label>
                     </div>
-                  @endif
-                @endif
-              @endforeach
-            </div>
+                  @endforeach
+                </div>
+              </div>
+            @endforeach
           </div>
-
-          <!-- Other fields can go here -->
-          
         </form>
       </div>
       <div class="modal-footer">
@@ -478,449 +157,187 @@
   </div>
 </div>
 
-<!-- Alert container -->
-@include('content.alert.alert')
+{{-- Edit menu --}}
+<div class="modal fade" id="menuModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Menu Updation</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="menu-form">
+          @csrf
+          <input type="hidden" name="role_id" id="menu-id" value="0">
+          <div class="form-check mb-2">
+            <input class="form-check-input check-all" type="checkbox" id="edit-check-all-main">
+            <label class="form-check-label fw-semibold" for="edit-check-all-main">Main Menu (Check All)</label>
+          </div>
+          <div class="menu-tree">
+            @foreach ($menus->filter(fn ($item) => empty($item->parent_id)) as $menu)
+              <div class="menu-group">
+                <div class="form-check">
+                  <input class="form-check-input main-menu" type="checkbox" name="menu[]" value="{{ $menu->id }}" id="edit-menu-{{ $menu->id }}">
+                  <label class="form-check-label" for="edit-menu-{{ $menu->id }}">{{ $menu->name }}</label>
+                </div>
+                <div class="submenus">
+                  @foreach ($menus->where('parent_id', $menu->id) as $sub)
+                    <div class="form-check">
+                      <input class="form-check-input sub-menu" type="checkbox" name="sub_menu[]" value="{{ $sub->id }}" id="edit-sub-{{ $sub->id }}">
+                      <label class="form-check-label" for="edit-sub-{{ $sub->id }}">{{ $sub->name }}</label>
+                    </div>
+                  @endforeach
+                </div>
+              </div>
+            @endforeach
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="menu-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
 
+{{-- Edit role --}}
+<div class="modal fade" id="roleModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Role Updation</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="role-form">
+          @csrf
+          <input type="hidden" name="role_id" id="role-id" value="0">
+          <label for="role-role" class="form-label">Role</label>
+          <input type="text" class="form-control" id="role-role" name="role" required>
+          <input type="hidden" name="type" value="{{ $userTypeId }}">
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="role-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{-- Status --}}
+<div class="modal fade" id="statusModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Status Updation</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="status-form">
+          @csrf
+          <input type="hidden" name="role_id" id="status-id" value="0">
+          <label for="role-status" class="form-label">Status</label>
+          <select id="role-status" name="status" class="form-select">
+            <option value="" disabled selected>Select Status</option>
+            @foreach($statusList as $status)
+              <option value="{{ $status->id }}">{{ $status->name }}</option>
+            @endforeach
+          </select>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary" form="status-form">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+@include('content.alert.alert')
 @endsection
+
 @section('page-script')
 <script>
-    let debounceTimer;
+const byId = id => document.getElementById(id);
+const openModal = id => bootstrap.Modal.getOrCreateInstance(byId(id)).show();
 
-    // Debounce function to delay search submission
-    function debounceSearch() {
-        clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(function() {
-            document.getElementById('filterForm').submit(); 
-        }, 1000); 
-    }
-
-    // Attach the debounce function to the search input
-    document.getElementById('searchInput').addEventListener('input', debounceSearch);
-</script>
-
-<script>
-$(document).ready(function () {
-    $('#tenant-form').on('submit', function (e) {
-        e.preventDefault();
-
-        // Show SweetAlert confirmation
-        $('#tenantRegistrationModal').modal('hide');
-        confirmAndSubmit('#tenant-form', "{{ route('role-create') }}"); 
-    });
-});
-</script>  
-
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-  // Handle main menu checkbox change
-  document.querySelectorAll('.main-menu-checkbox').forEach(function (checkbox) {
-    checkbox.addEventListener('change', function () {
-      const menuId = this.value;
-      const submenusContainer = document.getElementById(`submenus-${menuId}`);
-
-      if (submenusContainer) { // Check if the submenu container exists
-        if (this.checked) {
-          // Show the submenus if the main menu is checked
-          submenusContainer.style.display = 'block';
-
-          // Automatically check all submenu checkboxes if the main menu is selected
-          document.querySelectorAll(`#submenus-${menuId} .submenu-checkbox`).forEach(function (submenuCheckbox) {
-            submenuCheckbox.checked = true;
-          });
-        } else {
-          // Hide the submenus if the main menu is unchecked
-          submenusContainer.style.display = 'none';
-
-          // Uncheck all submenu checkboxes if the main menu is unselected
-          document.querySelectorAll(`#submenus-${menuId} .submenu-checkbox`).forEach(function (submenuCheckbox) {
-            submenuCheckbox.checked = false;
-          });
-        }
-      }
-    });
-  });
-
-  // Handle the "Check All" checkbox (on the right side of the label)
-  document.getElementById('check-all-main').addEventListener('change', function () {
-    const isChecked = this.checked;
-
-    // Check/uncheck all main menu checkboxes
-    document.querySelectorAll('.main-menu-checkbox').forEach(function (checkbox) {
-      checkbox.checked = isChecked;
-
-      const menuId = checkbox.value;
-      const submenusContainer = document.getElementById(`submenus-${menuId}`);
-
-      if (submenusContainer) { // Check if the submenu container exists
-        if (isChecked) {
-          // Show submenus and check all submenu checkboxes
-          submenusContainer.style.display = 'block';
-          document.querySelectorAll(`#submenus-${menuId} .submenu-checkbox`).forEach(function (submenuCheckbox) {
-            submenuCheckbox.checked = true;
-          });
-        } else {
-          // Hide submenus and uncheck all submenu checkboxes
-          submenusContainer.style.display = 'none';
-          document.querySelectorAll(`#submenus-${menuId} .submenu-checkbox`).forEach(function (submenuCheckbox) {
-            submenuCheckbox.checked = false;
-          });
-        }
-      }
-    });
-  });
+let debounceTimer;
+byId('searchInput').addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => byId('filterForm').submit(), 1000);
 });
 
-</script>
-
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-  // Handle main menu checkbox change
-  document.querySelectorAll('.edit-main-menu-checkbox').forEach(function (checkbox) {
-    checkbox.addEventListener('change', function () {
-      const menuId = this.value;
-      const submenusContainer = document.getElementById(`edit-submenus-${menuId}`);
-
-      if (submenusContainer) { // Check if the submenu container exists
-        if (this.checked) {
-          // Show the submenus if the main menu is checked
-          submenusContainer.style.display = 'block';
-
-          // Automatically check all submenu checkboxes if the main menu is selected
-          document.querySelectorAll(`#edit-submenus-${menuId} .edit-submenu-checkbox`).forEach(function (submenuCheckbox) {
-            submenuCheckbox.checked = true;
-          });
-        } else {
-          // Hide the submenus if the main menu is unchecked
-          submenusContainer.style.display = 'none';
-
-          // Uncheck all submenu checkboxes if the main menu is unselected
-          document.querySelectorAll(`#edit-submenus-${menuId} .edit-submenu-checkbox`).forEach(function (submenuCheckbox) {
-            submenuCheckbox.checked = false;
-          });
-        }
-      }
-    });
-  });
-
-  // Handle the "Check All" checkbox (on the right side of the label)
-  document.getElementById('edit-check-all-main').addEventListener('change', function () {
-    const isChecked = this.checked;
-
-    // Check/uncheck all main menu checkboxes
-    document.querySelectorAll('.edit-main-menu-checkbox').forEach(function (checkbox) {
-      checkbox.checked = isChecked;
-
-      const menuId = checkbox.value;
-      const submenusContainer = document.getElementById(`edit-submenus-${menuId}`);
-
-      if (submenusContainer) { // Check if the submenu container exists
-        if (isChecked) {
-          // Show submenus and check all submenu checkboxes
-          submenusContainer.style.display = 'block';
-          document.querySelectorAll(`#edit-submenus-${menuId} .edit-submenu-checkbox`).forEach(function (submenuCheckbox) {
-            submenuCheckbox.checked = true;
-          });
-        } else {
-          // Hide submenus and uncheck all submenu checkboxes
-          submenusContainer.style.display = 'none';
-          document.querySelectorAll(`#edit-submenus-${menuId} .edit-submenu-checkbox`).forEach(function (submenuCheckbox) {
-            submenuCheckbox.checked = false;
-          });
-        }
-      }
-    });
-  });
-});
-
-</script>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.role-details').forEach(item => {
-        item.addEventListener('click', function () {
-            let row = this.closest('tr');
-
-          
-            let id = row.getAttribute('data-id');
-            let role = row.getAttribute('data-role');
-            let type = row.getAttribute('data-type');
-
-            document.getElementById('role-id').value = id;
-            document.getElementById('role-role').value = role;
-            document.getElementById('role_type').value = type;
-            
-            var modal = new bootstrap.Modal(document.getElementById('roleModal'), {});
-            modal.show();
-        });
-    });
-});
-
-</script>
-
-<script>
- document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.menu-details').forEach(item => {
-        item.addEventListener('click', function () {
-            let row = this.closest('tr');
-
-            let id = row.getAttribute('data-id');
-
-            // Ensure data-menu and data-subMenu are arrays, defaulting to empty arrays if null or invalid
-            let selectedMenus = row.getAttribute('data-menu') ? JSON.parse(row.getAttribute('data-menu')) : [];
-            let selectedSubMenus = row.getAttribute('data-subMenu') ? JSON.parse(row.getAttribute('data-subMenu')) : [];
-
-            // Check if selectedMenus is indeed an array
-            if (!Array.isArray(selectedMenus)) {
-                selectedMenus = [];
-            }
-
-            // Check if selectedSubMenus is indeed an array
-            if (!Array.isArray(selectedSubMenus)) {
-                selectedSubMenus = [];
-            }
-
-            // Set the menu-id value
-            document.getElementById('menu-id').value = id;
-
-            // Uncheck all checkboxes before checking the relevant ones
-            document.querySelectorAll('.edit-main-menu-checkbox, .edit-submenu-checkbox').forEach(checkbox => {
-                checkbox.checked = false;
-            });
-
-            // Check the main menus if they are selected
-            selectedMenus.forEach(menuId => {
-                let menuCheckbox = document.getElementById(`edit-menu-${menuId}`);
-                if (menuCheckbox) {
-                    menuCheckbox.checked = true;
-
-                    // Show submenus if any main menu is checked
-                    let subMenuDiv = document.getElementById(`edit-submenus-${menuId}`);
-                    if (subMenuDiv) {
-                        subMenuDiv.style.display = "block";
-                    }
-                }
-            });
-
-            // Check the submenus if they are selected
-            selectedSubMenus.forEach(subMenuId => {
-                let subMenuCheckbox = document.getElementById(`edit-submenu-${subMenuId}`);
-                if (subMenuCheckbox) {
-                    subMenuCheckbox.checked = true;
-                }
-            });
-
-            // Open the modal
-            var modal = new bootstrap.Modal(document.getElementById('menuModal'), {});
-            modal.show();
-        });
-    });
-
-    // Show submenus when the main menu is checked
-    document.querySelectorAll('.edit-main-menu-checkbox').forEach(menuCheckbox => {
-        menuCheckbox.addEventListener('change', function () {
-            let subMenuDiv = document.getElementById(`edit-submenus-${this.value}`);
-            if (subMenuDiv) {
-                subMenuDiv.style.display = this.checked ? "block" : "none";
-            }
-        });
-    });
-});
-
-</script>
-
-
-<script>
-  function openStatusModal(roleID, status) {
-
-
-    // Clear previous values
-    document.getElementById('status-id').value = roleID;
-
-    $('#role-status').val(status).trigger('change');
-
-    // Show the modal
-    var modal = new bootstrap.Modal(document.getElementById('statusModal'), {});
-    modal.show();
+function openStatusModal(roleId, status) {
+    byId('status-id').value = roleId;
+    byId('role-status').value = status;
+    openModal('statusModal');
 }
-</script>
 
-<script>
-$(document).ready(function () {
-    $('#option-form').on('submit', function (e) {
-        e.preventDefault();
+// Menu and sub menu checkboxes (create and edit popups)
+function toggleSubmenus(main) {
+    const box = main.closest('.menu-group').querySelector('.submenus');
+    box.style.display = main.checked && box.children.length ? 'block' : 'none';
+}
 
-        // Show SweetAlert confirmation
-        $('#optionModal').modal('hide');
-        confirmAndSubmit('#option-form', "{{ route('role-update') }}"); 
+function setMenu(main, checked) {
+    main.checked = checked;
+    main.closest('.menu-group').querySelectorAll('.sub-menu').forEach(sub => sub.checked = checked);
+    toggleSubmenus(main);
+}
+
+document.querySelectorAll('.main-menu').forEach(main => {
+    main.addEventListener('change', () => setMenu(main, main.checked));
+});
+
+document.querySelectorAll('.check-all').forEach(all => {
+    all.addEventListener('change', () => {
+        all.closest('form').querySelectorAll('.main-menu').forEach(main => setMenu(main, all.checked));
     });
 });
-</script>  
 
-<script>
-$(document).ready(function () {
-    $('#role-form').on('submit', function (e) {
-        e.preventDefault();
+function toList(value) {
+    const list = value ? JSON.parse(value) : [];
+    return Array.isArray(list) ? list.map(String) : [];
+}
 
-        // Show SweetAlert confirmation
-        $('#roleModal').modal('hide');
-        confirmAndSubmit('#role-form', "{{ route('role-update') }}"); 
+document.querySelectorAll('.clickable-row').forEach(row => {
+    row.querySelector('.role-details').addEventListener('click', () => {
+        byId('role-id').value = row.dataset.id;
+        byId('role-role').value = row.dataset.role;
+        openModal('roleModal');
     });
-});
-</script>  
-<script>
-$(document).ready(function () {
-    $('#menu-form').on('submit', function (e) {
-        e.preventDefault();
 
-        // Show SweetAlert confirmation
-        $('#menuModal').modal('hide');
-        confirmAndSubmit('#menu-form', "{{ route('role-update') }}"); 
-    });
-});
-</script>  
-<script>
-$(document).ready(function () {
-    $('#status-form').on('submit', function (e) {
-        e.preventDefault();
+    row.querySelector('.menu-details').addEventListener('click', () => {
+        const menus = toList(row.dataset.menu);
+        const subMenus = toList(row.dataset.submenu);
+        byId('menu-id').value = row.dataset.id;
+        byId('edit-check-all-main').checked = false;
 
-        // Show SweetAlert confirmation
-        $('#statusModal').modal('hide');
-        confirmAndSubmit('#status-form', "{{ route('role-status-update') }}"); 
-    });
-});
-</script>  
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-
-    // ============================================================
-    // OPTION DETAILS
-    // ============================================================
-
-    document.querySelectorAll('.option-details').forEach(item => {
-
-        item.addEventListener('click', function (e) {
-
-            e.preventDefault();
-            e.stopPropagation();
-
-            // Get the current row
-            let row = this.closest('tr');
-
-            if (!row) {
-                console.log('Row not found');
-                return;
-            }
-
-            // ----------------------------------------------------
-            // Get Role ID
-            // ----------------------------------------------------
-
-            let id = row.getAttribute('data-id');
-
-            // ----------------------------------------------------
-            // Get saved options
-            // Database example:
-            // ["1","2"]
-            // ----------------------------------------------------
-
-            let optionData = row.getAttribute('data-option');
-
-            let selectedOptions = [];
-
-            if (optionData) {
-
-                try {
-
-                    selectedOptions = JSON.parse(optionData);
-
-                } catch (error) {
-
-                    console.log('Invalid option JSON:', error);
-
-                    selectedOptions = [];
-                }
-            }
-
-            // Make sure it is an array
-            if (!Array.isArray(selectedOptions)) {
-                selectedOptions = [];
-            }
-
-            // ----------------------------------------------------
-            // Debug
-            // ----------------------------------------------------
-
-            console.log('Role ID:', id);
-            console.log('Option Data:', optionData);
-            console.log('Selected Options:', selectedOptions);
-
-            // ----------------------------------------------------
-            // Set Role ID
-            // ----------------------------------------------------
-
-            let optionId = document.getElementById('option-id');
-
-            if (optionId) {
-                optionId.value = id;
-            }
-
-            // ----------------------------------------------------
-            // Clear all checkboxes first
-            // ----------------------------------------------------
-
-            document.querySelectorAll('.option-checkbox').forEach(checkbox => {
-
-                checkbox.checked = false;
-
-            });
-
-            // ----------------------------------------------------
-            // Check saved options
-            // ----------------------------------------------------
-
-            selectedOptions.forEach(optionId => {
-
-                let checkbox = document.querySelector(
-                    '.option-checkbox[value="' + optionId + '"]'
-                );
-
-                if (checkbox) {
-
-                    checkbox.checked = true;
-
-                }
-
-            });
-
-            // ----------------------------------------------------
-            // Open Option Modal
-            // ----------------------------------------------------
-
-            let modalElement = document.getElementById('optionModal');
-
-            if (!modalElement) {
-
-                console.log('optionModal not found');
-
-                return;
-            }
-
-            let modal = bootstrap.Modal.getOrCreateInstance(modalElement);
-
-            modal.show();
-
+        document.querySelectorAll('#menu-form .main-menu').forEach(main => {
+            main.checked = menus.includes(main.value);
+            toggleSubmenus(main);
         });
-
+        document.querySelectorAll('#menu-form .sub-menu').forEach(sub => sub.checked = subMenus.includes(sub.value));
+        openModal('menuModal');
     });
+});
 
-
-   
-
-    
-
+// Form submits (confirmAndSubmit is in commonMaster)
+$(function () {
+    [
+        ['#tenant-form', '#tenantRegistrationModal', "{{ route('role-create') }}"],
+        ['#role-form', '#roleModal', "{{ route('role-update') }}"],
+        ['#menu-form', '#menuModal', "{{ route('role-update') }}"],
+        ['#status-form', '#statusModal', "{{ route('role-status-update') }}"]
+    ].forEach(([form, modal, url]) => {
+        $(form).on('submit', function (e) {
+            e.preventDefault();
+            $(modal).modal('hide');
+            confirmAndSubmit(form, url);
+        });
+    });
 });
 </script>
-
 @endsection
-

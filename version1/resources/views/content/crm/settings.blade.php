@@ -1,600 +1,215 @@
 @extends('layouts/contentNavbarLayout')
-
 @section('title', 'Settings')
+@section('ui', 'new-ui')
 @section('content')
-<div class="col-xl-10  justify-content-center align-items-center" >
+
+@php
+  $helpFile = 'help/Application_Help_Illustrated_Final.pdf';
+  $hasHelp = file_exists(public_path($helpFile));
+@endphp
+
+<div class="row g-4">
+  {{-- Left column --}}
+  <div class="col-lg-8">
     <div class="card mb-4">
-      <div class="card-header d-flex align-items-center justify-content-between">
-        <h5 class="mb-0">Basic Info</h5> <small class="text-muted float-end">App Settings</small>
+      <div class="card-header border-bottom">
+        <h5 class="mb-0"><i class="mdi mdi-information-outline me-2"></i>Basic Info</h5>
+        <small class="text-muted">App Settings</small>
       </div>
-      <div class="card-body" style="width: 100%;">
+      <div class="card-body pt-4">
         <form id="basic-info">
-        @csrf
-        <input class="form-control" type="hidden" id="id" name="id" value="{{ $settings->id ?? 0 }}" autofocus />
-
-          <div class="row mb-4">
-            <label class="col-sm-2 col-form-label" for="name">Name</label>
-            <div class="col-sm-8">
-              <div class="input-group input-group-merge">
-                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-account-outline"></i></span>
-                <input type="text" class="form-control" id="name" name="name" value="{{ $settings->Name ?? '' }}" placeholder="John Doe" aria-label="John Doe" aria-describedby="basic-icon-default-fullname2" />
+          @csrf
+          <input type="hidden" id="id" name="id" value="{{ $settings->id ?? 0 }}">
+          <div class="row g-3">
+            @foreach ([
+              ['name', 'Name', 'text', $settings->Name ?? '', 'account-outline'],
+              ['company', 'Company', 'text', $settings->company ?? '', 'office-building-outline'],
+              ['email', 'Email', 'email', $settings->email ?? '', 'email-outline'],
+              ['mobile', 'Phone No', 'text', $settings->mobile ?? '', 'phone'],
+              ['website', 'Website', 'text', $settings->website ?? '', 'earth'],
+              ['youtube_link', 'YouTube Link', 'text', $settings->youtube_link ?? '', 'youtube'],
+            ] as [$field, $label, $type, $value, $icon])
+              <div class="col-md-6">
+                <label class="form-label" for="{{ $field }}">{{ $label }}</label>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="mdi mdi-{{ $icon }}"></i></span>
+                  <input type="{{ $type }}" class="form-control" id="{{ $field }}" name="{{ $field }}" value="{{ $value }}">
+                </div>
               </div>
-            </div>
+            @endforeach
           </div>
-          <div class="row mb-4">
-            <label class="col-sm-2 col-form-label" for="company">Company</label>
-            <div class="col-sm-8">
-              <div class="input-group input-group-merge">
-                <span id="basic-icon-default-company2" class="input-group-text"><i class="mdi mdi-office-building-outline"></i></span>
-                <input type="text" id="company" name="company" class="form-control" value="{{ $settings->company ?? '' }}" placeholder="ACME Inc." aria-label="ACME Inc." aria-describedby="basic-icon-default-company2" />
-              </div>
-            </div>
-          </div>
-          <div class="row mb-4">
-            <label class="col-sm-2 col-form-label" for="email">Email</label>
-            <div class="col-sm-6">
-              <div class="input-group input-group-merge">
-                <span class="input-group-text"><i class="mdi mdi-email-outline"></i></span>
-                <input type="text" id="email" name="email" class="form-control" value="{{ $settings->email ?? '' }}" placeholder="john.doe" aria-label="john.doe" aria-describedby="basic-icon-default-email2" />
-                <span id="basic-icon-default-email2" class="input-group-text">@example.com</span>
-              </div>
-              <div class="form-text"> You can use letters, numbers & periods </div>
-            </div>
-          </div>
-          <div class="row mb-4">
-            <label class="col-sm-2 form-label" for="phone">Phone No</label>
-            <div class="col-sm-6">
-              <div class="input-group input-group-merge">
-                <span id="basic-icon-default-phone2" class="input-group-text"><i class="mdi mdi-phone"></i></span>
-                <input type="text" id="mobile" name="mobile" class="form-control phone-mask" value="{{ $settings->mobile ?? '' }}" placeholder="658 799 8941" aria-label="658 799 8941" aria-describedby="basic-icon-default-phone2" />
-              </div>
-            </div>
-          </div>
-          <div class="row mb-4">
-            <label class="col-sm-2 form-label" for="website">Website</label>
-            <div class="col-sm-6">
-              <div class="input-group input-group-merge">
-                <span id="basic-icon-default-website" class="input-group-text"><i class="mdi mdi-earth"></i></span>
-                <input type="text" id="website" name="website" class="form-control website-mask" value="{{ $settings->website ?? '' }}" placeholder="https://example.com" aria-label="https://example.com" aria-describedby="basic-icon-default-website" />
-              </div>
-            </div>
-          </div>
-          <div class="row mb-4">
-    <label class="col-sm-2 form-label" for="youtube_link">YouTube Link</label>
-    <div class="col-sm-6">
-        <div class="input-group input-group-merge">
-            <span id="basic-icon-default-youtube" class="input-group-text text-danger">
-                <i class="mdi mdi-youtube"></i>
-            </span>
-            <input type="text" id="youtube_link" name="youtube_link" class="form-control website-mask" value="{{ $settings->youtube_link ?? '' }}" placeholder="https://youtube.com/..." aria-label="YouTube Link" aria-describedby="basic-icon-default-youtube" />
-        </div>
-    </div>
-</div>
-          <div class="row justify-content-end">
-            <div class="col-sm-10">
-              <button type="submit" class="btn btn-primary" form="basic-info">Send</button>
-            </div>
+          <div class="text-end mt-4">
+            <button type="submit" class="btn btn-primary"><i class="mdi mdi-content-save me-1"></i> Save</button>
           </div>
         </form>
       </div>
     </div>
-  </div>
-  @if (auth()->user()->id == 1)
-  <div class="col-xl-10  justify-content-center align-items-center" >
-    <div class="card mb-4">
-      <div class="card-header d-flex align-items-center justify-content-between">
-        <h5 class="mb-0">API Info</h5> <small class="text-muted float-end">BioMetric Settings</small>
-      </div>
-      <div class="card-body" style="width: 100%;">
-        <form id="api-info">
-        @csrf
-        <input class="form-control" type="hidden" id="api_id" name="id" value="{{ $settings->id ?? 0 }}" autofocus />
 
-          <div class="row mb-4">
-            <label class="col-sm-2 form-label" for="api_url">API Url</label>
-            <div class="col-sm-6">
-              <div class="input-group input-group-merge">
-                <span id="basic-icon-default-website" class="input-group-text"><i class="mdi mdi-earth"></i></span>
-                <input type="text" id="api_url" name="api_url" class="form-control api_url-mask" value="{{ $settings->api_url ?? '' }}" placeholder="https://example.com" aria-label="https://example.com" aria-describedby="basic-icon-default-website" />
-              </div>
-            </div>
-          </div>
-         
-          <div class="row mb-4">
-            <label class="col-sm-2 form-label" for="api_token">API Token</label>
-            <div class="col-sm-6">
-              <div class="input-group input-group-merge">
-                <span id="basic-icon-default-fullname2" class="input-group-text"><i class="mdi mdi-key"></i></span>
-                <input type="text" class="form-control" id="api_token" name="api_token" value="{{ $settings->api_token ?? '' }}" placeholder="*****" aria-label="*****" aria-describedby="basic-icon-default-fullname2" />
-              </div>
-            </div>
-          </div>
-
-          <div class="row justify-content-end">
-            <div class="col-sm-10">
-              <button type="submit" class="btn btn-primary" form="api-info">Generate</button>
-            </div>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-  @endif
-  
-  <!-----XXXXXXXXXX------->
-  <div class="col-xl-10  justify-content-center align-items-center" >
-  <div class="card mb-4">
-      <h4 class="card-header">Logo Image</h4>
-      <!-- Account -->
-      <div class="card-body">
-        <div class="d-flex align-items-start align-items-sm-center gap-4">
-        <div class="profile-image-wrapper">
-        <img id="profile-image-preview" 
-     src="{{ $settings && $settings->icon_path ? asset('profile_images/' . $settings->icon_path) : asset('imag/avatars/1.png') }}" 
-     alt="Profile Image" 
-     style="width: 130px; height: 130px;" />
-
-        </div>        
-        <div class="button-wrapper">
-            <form id="profile-form" enctype="multipart/form-data">
-                @csrf
-                <!-- Hidden input to pass the user ID -->
-                <input type="hidden" name="id" id="settings_id" value="{{ $settings->id ?? 0 }}">
-
-                <!-- File input field -->
-                <label for="upload" class="btn btn-primary me-2 mb-3" tabindex="0">
-                    <span class="d-none d-sm-block">Upload Logo</span>
-                    <i class="mdi mdi-tray-arrow-up d-block d-sm-none"></i>
-                    <input type="file" id="upload" name="profile_image" class="account-file-input" hidden accept="image/png, image/jpeg" />
-                </label>
-                <div class="text-muted small">Allowed JPG, GIF or PNG. Max size of 800KB</div>
-            </form>
+    @if (auth()->user()->id == 1)
+      <div class="card mb-4">
+        <div class="card-header border-bottom">
+          <h5 class="mb-0"><i class="mdi mdi-fingerprint me-2"></i>API Info</h5>
+          <small class="text-muted">BioMetric Settings</small>
         </div>
-
-        </div>
-      </div>
-      
-      <!-- /Account -->
-    </div>
-    </div> <!-----XXXXXXXXXX------->
-     <div class="col-xl-10 justify-content-center align-items-center">
-  <div class="card mb-4">
-    <h4 class="card-header">📘 Help Document</h4>
-
-    <div class="card-body">
-      <div class="d-flex align-items-start align-items-sm-center gap-4">
-
-        {{-- PDF Preview or Placeholder --}}
-        <div class="profile-image-wrapper text-center">
-          <iframe 
-            id="pdf-preview"
-            src="{{ file_exists(public_path('help/Application_Help_Illustrated_Final.pdf')) ? asset('help/Application_Help_Illustrated_Final.pdf') : '' }}" 
-            style="width: 130px; height: 130px; border: 1px solid #ccc;" 
-            title="Help PDF Preview">
-          </iframe>
-          @if(!file_exists(public_path('help/Application_Help_Illustrated_Final.pdf')))
-            <p class="small text-muted mt-2">No Help Document</p>
-          @endif
-        </div>
-
-        {{-- Upload Button and Info --}}
-        <div class="button-wrapper">
-          <form id="help-upload-form" action="{{ route('help.upload') }}" method="POST" enctype="multipart/form-data">
+        <div class="card-body pt-4">
+          <form id="api-info">
             @csrf
-            <label for="upload-help" class="btn btn-primary me-2 mb-3" tabindex="0">
-              <span class="d-none d-sm-block">Upload Help PDF</span>
-              <i class="mdi mdi-tray-arrow-up d-block d-sm-none"></i>
-              <input type="file" id="upload-help" name="help_pdf" class="account-file-input" hidden accept="application/pdf" required />
-            </label>
+            <input type="hidden" id="api_id" name="id" value="{{ $settings->id ?? 0 }}">
+            <label class="form-label" for="api_url">API Url</label>
+            <input type="text" class="form-control mb-3" id="api_url" name="api_url" value="{{ $settings->api_url ?? '' }}" placeholder="https://example.com">
 
-            <button type="submit" class="btn btn-success mb-3">
-              <i class="mdi mdi-content-save"></i> Save
-            </button>
-
-            <div class="text-muted small">Allowed file type: PDF (Max 5MB)</div>
+            <label class="form-label" for="api_token">API Token</label>
+            <div class="input-group">
+              <input type="password" class="form-control" id="api_token" name="api_token" value="{{ $settings->api_token ?? '' }}" autocomplete="new-password">
+              <button type="button" class="btn btn-outline-secondary" id="toggle-token" title="Show / Hide"><i class="mdi mdi-eye-off"></i></button>
+            </div>
+            <div class="text-end mt-4">
+              <button type="submit" class="btn btn-primary">Generate</button>
+            </div>
           </form>
-
-          {{-- View PDF Button --}}
-          @if(file_exists(public_path('help/Application_Help_Illustrated_Final.pdf')))
-            <a href="{{ asset('help/Application_Help_Illustrated_Final.pdf') }}" target="_blank" class="btn btn-outline-info mt-2">
-              <i class="mdi mdi-eye"></i> View Help Document
-          </a>
-
-          @endif
         </div>
+      </div>
+    @endif
+  </div>
 
+  {{-- Right column --}}
+  <div class="col-lg-4">
+    <div class="card mb-4 text-center">
+      <div class="card-header border-bottom"><h5 class="mb-0">Logo Image</h5></div>
+      <div class="card-body pt-4">
+        <img id="profile-image-preview"
+             src="{{ $settings && $settings->icon_path ? asset('profile_images/' . $settings->icon_path) : asset('imag/avatars/1.png') }}"
+             alt="Logo" class="rounded border mb-3" style="width:130px; height:130px; object-fit:contain;">
+        <form id="profile-form" enctype="multipart/form-data">
+          @csrf
+          <input type="hidden" name="id" id="settings_id" value="{{ $settings->id ?? 0 }}">
+          <label for="upload" class="btn btn-primary mb-2" tabindex="0">
+            <i class="mdi mdi-tray-arrow-up me-1"></i> Upload Logo
+            <input type="file" id="upload" name="profile_image" hidden accept="image/png, image/jpeg">
+          </label>
+          <div class="text-muted small">JPG or PNG. Max 800KB</div>
+        </form>
       </div>
     </div>
-  </div>
-</div>
 
-   
-  <!------ xxxx -->
+    <div class="card mb-4 text-center">
+      <div class="card-header border-bottom"><h5 class="mb-0">Help Document</h5></div>
+      <div class="card-body pt-4">
+        <iframe id="pdf-preview" src="{{ $hasHelp ? asset($helpFile) : '' }}" class="rounded border w-100 mb-2" style="height:160px;" title="Help PDF Preview"></iframe>
+        @unless ($hasHelp)
+          <p class="small text-muted">No Help Document</p>
+        @endunless
 
-  <div class="col-xl-10  justify-content-center align-items-center" >
-    <div class="card mb-4">
-      <div class="card-header d-flex align-items-center justify-content-between">
-        <h5 class="mb-0">App Theme</h5> <small class="text-muted float-end">Theme Colors</small>
+        <form id="help-upload-form" action="{{ route('help.upload') }}" method="POST" enctype="multipart/form-data">
+          @csrf
+          <label for="upload-help" class="btn btn-outline-primary mb-2" tabindex="0">
+            <i class="mdi mdi-file-pdf-box me-1"></i> Choose PDF
+            <input type="file" id="upload-help" name="help_pdf" hidden accept="application/pdf" required>
+          </label>
+          <button type="submit" class="btn btn-success mb-2"><i class="mdi mdi-content-save me-1"></i> Save</button>
+          <div class="text-muted small">PDF only. Max 5MB</div>
+        </form>
+
+        @if ($hasHelp)
+          <a href="{{ asset($helpFile) }}" target="_blank" class="btn btn-link"><i class="mdi mdi-eye me-1"></i> View Help Document</a>
+        @endif
       </div>
-      <div class="card-body" style="width: 100%;">
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-header border-bottom">
+        <h5 class="mb-0"><i class="mdi mdi-palette-outline me-2"></i>App Theme</h5>
+      </div>
+      <div class="card-body pt-4">
         <form id="theme">
           @csrf
-        <input type="hidden" name="id" id="settings_id-2" value="{{ $theme->id ?? 0 }}">
-          <div class="row mb-4">
-            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Primary Color</label>
-            <div class="col-sm-6">
-              <div class="input-group input-group-merge">
-              <span id="input-group-text" class="input-group-text"><i class="mdi mdi-brush-outline"></i></span>
-              <input type="color" class="form-control form-control-color" id="primary_color" name="primary_color" value="{{ $theme->primaryColor ?? '' }}" aria-label="Status Color">
-              </div>
+          <input type="hidden" name="id" id="settings_id-2" value="{{ $theme->id ?? 0 }}">
+          @foreach ([
+            ['primary_color', 'Primary Color', $theme->primaryColor ?? '#4f46e5'],
+            ['hover_color', 'Hover Color', $theme->hoverColor ?? '#4338ca'],
+            ['focus_color', 'Focus Color', $theme->focusColor ?? '#3730a3'],
+            ['text_color', 'Text Color', $theme->textColor ?? '#ffffff'],
+          ] as [$field, $label, $value])
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <label class="form-label mb-0" for="{{ $field }}">{{ $label }}</label>
+              <input type="color" class="form-control form-control-color" id="{{ $field }}" name="{{ $field }}" value="{{ $value }}">
             </div>
-          </div>
-          <div class="row mb-4">
-            <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Hover Color</label>
-            <div class="col-sm-6">
-              <div class="input-group input-group-merge">
-              <span id="input-group-text" class="input-group-text"><i class="mdi mdi-brush-outline"></i></span>
-              <input type="color" class="form-control form-control-color" id="hover_color" name="hover_color" value="{{ $theme->hoverColor ?? '' }}" aria-label="Status Color">
-              </div>
-            </div>
-          </div>
-          <div class="row mb-4">
-          <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Focus Color</label>
-            <div class="col-sm-6">
-              <div class="input-group input-group-merge">
-              <span id="input-group-text" class="input-group-text"><i class="mdi mdi-brush-outline"></i></span>
-              <input type="color" class="form-control form-control-color" id="focus_color" name="focus_color" value="{{ $theme->focusColor ?? '' }}" aria-label="Status Color">
-              </div>
-            </div>
-            </div>
-          <div class="row mb-4">
-          <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Text Color</label>
-            <div class="col-sm-6">
-              <div class="input-group input-group-merge">
-              <span id="input-group-text" class="input-group-text"><i class="mdi mdi-brush-outline"></i></span>
-              <input type="color" class="form-control form-control-color" id="text_color" name="text_color" value="{{ $theme->textColor ?? '' }}" aria-label="Status Color">
-              </div>
-            </div>
-          </div>
-          
-          <div class="row justify-content-end">
-            <div class="col-sm-10">
-              <button type="submit" class="btn btn-primary" form="theme">Send</button>
-            </div>
+          @endforeach
+          <div class="text-end">
+            <button type="submit" class="btn btn-primary">Save Theme</button>
           </div>
         </form>
       </div>
     </div>
   </div>
+</div>
 
-<!-- Alert container -->
 @include('content.alert.alert')
-
 @endsection
+
 @section('page-script')
 <script>
-$(document).ready(function () {
-    $('#basic-info').on('submit', function (e) {
-        e.preventDefault();
-
-        Swal.fire({
-            title: 'Confirmation',
-            icon: 'warning',
-            showCancelButton: true,
-            cancelButtonText: 'No, cancel!',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                
-                // Serialize the form data and append the temp and templateName
-                const formData = $(this).serialize();
-                showLoader();
-
-                // Make the AJAX request
-                $.ajax({
-                    url: "{{ route('basicInfo-update') }}",  // Make sure this route is correct
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                          hideLoader();
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                window.location.href = "{{ route('app-settings') }}"; // Redirect after 3 seconds
-                            }, 3000);
-                        } else {
-                          hideLoader()
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                location.reload(); // Redirect after 3 seconds
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                      hideLoader();
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                                location.reload(); // Redirect after 3 seconds
-                            }, 3000);
-                    }
-                });
-            }
+$(function () {
+    // Basic info, API info and theme (confirmAndSubmit is in commonMaster)
+    [
+        ['#basic-info', "{{ route('basicInfo-update') }}"],
+        ['#api-info', "{{ route('apiInfo-update') }}"],
+        ['#theme', "{{ route('theme-update') }}"]
+    ].forEach(([form, url]) => {
+        $(form).on('submit', function (e) {
+            e.preventDefault();
+            confirmAndSubmit(form, url);
         });
     });
 
-    function showLoader() {
-        $('#loadingOverlay').fadeIn();
-    }
+    const fail = message => showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
 
-    function hideLoader() {
-        $('#loadingOverlay').fadeOut();
-    }
-
-    // Show alert function
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        // Reset progress bar animation
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        // Hide the alert after 3 seconds
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
-});
-</script>
-<script>
-$(document).ready(function () {
-    // Trigger form submission automatically when a file is selected
+    // Logo uploads as soon as a file is chosen
     $('#upload').on('change', function () {
-        if (this.files.length > 0) {
-            const file = this.files[0];
-            
-            // Check if the selected file is an image
-            if (file && file.type.match('image.*')) {
-                const reader = new FileReader();
-                
-                // Set up the FileReader to update the image preview
-                reader.onload = function (e) {
-                    // Update the src of the image preview
-                    $('#profile-image-preview').attr('src', e.target.result);
-                };
-                
-                // Read the file as a Data URL
-                reader.readAsDataURL(file);
-                
-                // Prepare FormData for submission
-                let formData = new FormData($('#profile-form')[0]); // FormData includes the file and hidden user_id field
-                showLoader();
-                // Perform AJAX request
-                $.ajax({
-                    url: "{{ route('settings-profile-update') }}",
-                    type: 'POST',
-                    data: formData,
-                    processData: false,  // Important for FormData
-                    contentType: false,  // Important for FormData
-                    success: function (response) {
-                        if (response.success) {
-                          hideLoader();
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                location.reload();
-                            }, 3000);
-                        } else {
-                          hideLoader();
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                      hideLoader();
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                    }
-                });
-            } else {
-              hideLoader();
-                showAlert('Please select a valid image file (JPEG, PNG).', 'alert-danger', 'mdi mdi-alert-outline');
-            }
+        const file = this.files[0];
+        if (!file) return;
+        if (!['image/png', 'image/jpeg'].includes(file.type) || file.size > 800 * 1024) {
+            this.value = '';
+            return fail('Please select a JPG or PNG image up to 800KB.');
         }
-    });
 
-    function showLoader() {
-        $('#loadingOverlay').fadeIn();
-    }
-
-    function hideLoader() {
-        $('#loadingOverlay').fadeOut();
-    }
-
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
-});
-</script>
-<script>
-$(document).ready(function () {
-    $('#theme').on('submit', function (e) {
-        e.preventDefault();
-
-        Swal.fire({
-            title: 'Confirmation',
-            icon: 'warning',
-            showCancelButton: true,
-            cancelButtonText: 'No, cancel!',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                
-                // Serialize the form data and append the temp and templateName
-                const formData = $(this).serialize();
-
-                showLoader();
-                // Make the AJAX request
-                $.ajax({
-                    url: "{{ route('theme-update') }}",  // Make sure this route is correct
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                          hideLoader();
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                window.location.href = "{{ route('app-settings') }}"; // Redirect after 3 seconds
-                            }, 3000);
-                        } else {
-                          hideLoader();
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                      hideLoader();
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                    }
-                });
+        $('#profile-image-preview').attr('src', URL.createObjectURL(file));
+        showLoader();
+        $.ajax({
+            url: "{{ route('settings-profile-update') }}",
+            type: 'POST',
+            data: new FormData($('#profile-form')[0]),
+            processData: false,
+            contentType: false,
+            success: response => {
+                hideLoader();
+                if (!response.success) return fail(response.message);
+                showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
+                setTimeout(() => location.reload(), 3000);
+            },
+            error: xhr => {
+                hideLoader();
+                fail(xhr.responseJSON?.message || 'An unexpected error occurred.');
             }
         });
     });
 
-    function showLoader() {
-        $('#loadingOverlay').fadeIn();
-    }
-
-    function hideLoader() {
-        $('#loadingOverlay').fadeOut();
-    }
-
-    // Show alert function
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        // Reset progress bar animation
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        // Hide the alert after 3 seconds
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
-});
-</script>
-<script>
-$(document).ready(function () {
-    $('#api-info').on('submit', function (e) {
-        e.preventDefault();
-
-        Swal.fire({
-            title: 'Confirmation',
-            icon: 'warning',
-            showCancelButton: true,
-            cancelButtonText: 'No, cancel!',
-            confirmButtonText: 'Yes, submit it!',
-            reverseButtons: true,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                
-                // Serialize the form data and append the temp and templateName
-                const formData = $(this).serialize();
-                showLoader();
-
-                // Make the AJAX request
-                $.ajax({
-                    url: "{{ route('apiInfo-update') }}",  // Make sure this route is correct
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        if (response.success) {
-                          hideLoader();
-                            showAlert(response.message, 'alert-success', 'mdi mdi-check-circle-outline');
-                            setTimeout(() => {
-                                window.location.href = "{{ route('app-settings') }}"; // Redirect after 3 seconds
-                            }, 3000);
-                        } else {
-                          hideLoader()
-                            showAlert(response.message, 'alert-danger', 'mdi mdi-alert-outline');
-                            setTimeout(() => {
-                                location.reload(); // Redirect after 3 seconds
-                            }, 3000);
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                      hideLoader();
-                        const message = xhr.responseJSON?.message || 'An unexpected error occurred.';
-                        showAlert(message, 'alert-danger', 'mdi mdi-alert-outline');
-                        setTimeout(() => {
-                                location.reload(); // Redirect after 3 seconds
-                            }, 3000);
-                    }
-                });
-            }
-        });
+    $('#upload-help').on('change', function () {
+        const file = this.files[0];
+        if (!file) return;
+        if (file.type !== 'application/pdf' || file.size > 5 * 1024 * 1024) {
+            this.value = '';
+            return fail('Please select a PDF file up to 5MB.');
+        }
+        $('#pdf-preview').attr('src', URL.createObjectURL(file));
     });
 
-    function showLoader() {
-        $('#loadingOverlay').fadeIn();
-    }
-
-    function hideLoader() {
-        $('#loadingOverlay').fadeOut();
-    }
-
-    // Show alert function
-    function showAlert(message, alertType, iconClass) {
-        $('#alertMessage').text(message);
-        $('#alertContainer').removeClass('alert-success alert-danger').addClass(alertType);
-        $('#alertContainer').show();
-        $('#alertContainer .icon-left i').attr('class', iconClass);
-
-        // Reset progress bar animation
-        $('.progress-bar').css('width', '100%');
-        setTimeout(() => {
-            $('.progress-bar').css('width', '0%');
-        }, 50);
-
-        // Hide the alert after 3 seconds
-        setTimeout(() => {
-            $('#alertContainer').fadeOut();
-        }, 3000);
-    }
-});
-</script>
-<script>
-document.getElementById('upload-help').addEventListener('change', function (event) {
-  const file = event.target.files[0];
-  if (file && file.type === 'application/pdf') {
-    const pdfPreview = document.getElementById('pdf-preview');
-    pdfPreview.src = URL.createObjectURL(file);
-  } else {
-    alert('Please upload a valid PDF file.');
-  }
+    $('#toggle-token').on('click', function () {
+        const input = document.getElementById('api_token');
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        $(this).find('i').attr('class', 'mdi ' + (show ? 'mdi-eye' : 'mdi-eye-off'));
+    });
 });
 </script>
 @endsection
